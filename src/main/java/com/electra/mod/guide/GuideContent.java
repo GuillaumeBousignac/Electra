@@ -143,6 +143,7 @@ public final class GuideContent {
             new Chapter("logic", "Logic", List.of(
                     text("Logic components work on energy itself: a signal is either on (energy present) or off. No redstone is involved, so circuits are built with wires."),
                     text("Every component has a front, which is its output and points where you looked when placing it, two sides used as inputs A and B, and a back."),
+                    text("A gate whose output flips more than ten times a second, typically because it feeds its own input, overheats: it goes dark for a few seconds, with smoke, then restarts. Nothing is destroyed. The limits can be changed in the configuration."),
                     heading("AND Gate"),
                     text("Output on when both inputs are on. It takes the output energy from its inputs."),
                     heading("OR Gate"),

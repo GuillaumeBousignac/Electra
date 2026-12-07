@@ -85,7 +85,9 @@ Small boxes placed in line with your cables. The output faces the way you look w
 | **Energy Switch** | Right-click to let power flow from the back to the front. |
 | **Energy Clock** | Turns the power from the back on and off in a loop. Right-click to set each phase: 0.5, 1, 2 or 4 seconds. |
 
-An input counts as powered as soon as current reaches it, whatever the source. Each component adds one tick of delay, like a repeater. Status lights show the inputs and the output.
+An input counts as powered as soon as current reaches it, whatever the source. Each component adds exactly one tick of delay, like a repeater, whatever the order the blocks were loaded in. Status lights show the inputs and the output.
+
+A gate whose output flips more than 10 times per second (for instance an output wired back to its own input) overheats: its output is cut for 5 seconds, with smoke, then it restarts. Nothing is destroyed; the limits, or the protection itself, can be changed in the configuration (`logic` section).
 
 ### 💡 Electric Lamp
 - Lights up while powered and uses **1 FE/t**.

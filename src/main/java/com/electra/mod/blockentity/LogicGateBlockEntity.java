@@ -9,7 +9,13 @@ import com.electra.mod.setup.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -18,20 +24,39 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListSet;
 
 /**
  * Logique d'une porte (ou d'un interrupteur) au FE.
  *
  * À chaque tick :
  * 1. lit ses entrées : une entrée est active si du courant y arrive (EnergySignals#isPowered) ;
- * 2. calcule la sortie (GateType#evaluate) ;
- * 3. tant que la sortie est active, laisse le réseau aval puiser dans sa petite réserve.
+ * 2. calcule la sortie (GateType#evaluate), sans la publier (voir « Évaluation en deux phases ») ;
+ * 3. en fin de tick, la sortie est publiée avec celle de toutes les autres portes, puis tant qu'elle
+ *    est active le réseau aval peut puiser dans la petite réserve de la porte.
+ *
+ * Une porte dont la sortie change plus de GATE_OVERHEAT_MAX_TOGGLES fois par GATE_OVERHEAT_WINDOW_TICKS
+ * surchauffe : sortie coupée GATE_OVERHEAT_COOLDOWN_TICKS ticks, avec de la fumée (boucle sur sa propre entrée).
  *
  * La réserve se remplit par les faces d'alimentation : les entrées pour AND / OR / XOR,
  * l'arrière pour toutes les autres (NOT, NAND, NOR, XNOR, bascule, compteur, temporisateur,
  * interrupteur, horloge). Chaque porte ajoute un tick de délai, comme un répéteur.
  */
 public class LogicGateBlockEntity extends BlockEntity {
+
+    /**
+     * Portes actives par dimension, triées par position : l'ordre de traitement ne dépend ni de
+     * l'ordre de chargement des tronçons ni de celui de la liste des entités de bloc.
+     */
+    private static final Map<ResourceKey<Level>, ConcurrentSkipListSet<LogicGateBlockEntity>> ACTIVE = new ConcurrentHashMap<>();
+
+    private static ConcurrentSkipListSet<LogicGateBlockEntity> gatesOf(ResourceKey<Level> dimension) {
+        return ACTIVE.computeIfAbsent(dimension, key ->
+                new ConcurrentSkipListSet<>(Comparator.comparingLong((LogicGateBlockEntity gate) -> gate.getBlockPos().asLong())));
+    }
 
     private enum Role { NONE, OUTPUT, SIGNAL, POWER }
 
@@ -41,7 +66,14 @@ public class LogicGateBlockEntity extends BlockEntity {
     /** FE reçus ce tick par face (index Direction#get3DDataValue), pour plafonner le débit. */
     private final int[] receivedThisTick = new int[6];
     private int extractedThisTick = 0;
+    /** Sortie publiée : seule valeur visible des voisins et des réseaux (voir publish). */
     private boolean outputActive = false;
+    /** Sortie calculée ce tick, publiée en fin de tick pour toutes les portes en même temps. */
+    private boolean pendingOutput = false;
+
+    // Protection contre l'oscillation : « chaleur » (un changement de sortie en ajoute, chaque tick en retire)
+    private int heat = 0;
+    private int overheatTicks = 0;
 
     // Horloge : phase en cours et ticks écoulés dans cette phase
     private boolean clockPhaseOn = true;
@@ -100,24 +132,9 @@ public class LogicGateBlockEntity extends BlockEntity {
     public void tick() {
         if (level == null || level.isClientSide()) return;
 
-        Arrays.fill(receivedThisTick, 0);
-        extractedThisTick = 0;
-
         BlockState state = getBlockState();
         Direction facing = state.getValue(LogicGateBlock.FACING);
         GateType type = type();
-        int rate = ElectraConfig.GATE_TRANSFER_RATE.get();
-
-        // Faces d'alimentation raccordées directement à une machine (sans câble) : on puise nous-mêmes
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (roleOf(side) != Role.POWER) continue;
-            int room = buffer.getMaxEnergyStored() - buffer.getEnergyStored();
-            int pulled = EnergySignals.pullDirect(level, worldPosition, side, Math.min(rate, room));
-            if (pulled > 0) {
-                buffer.insertInternal(pulled);
-                receivedThisTick[side.get3DDataValue()] += pulled;
-            }
-        }
 
         boolean a = type.hasInputs() && EnergySignals.isPowered(level, worldPosition, LogicGateBlock.inputA(facing));
         boolean b = type.hasInputB() && EnergySignals.isPowered(level, worldPosition, LogicGateBlock.inputB(facing));
@@ -157,14 +174,114 @@ public class LogicGateBlockEntity extends BlockEntity {
             logic = type.evaluate(clockPhaseOn, false);
         }
         else logic = type.evaluate(a, b);
-        outputActive = logic;
-        boolean outputLit = logic && buffer.getEnergyStored() > 0;
+        pendingOutput = logic;      // publiée par publish(), pas ici : toutes les portes lisent le même état
+        boolean outputLit = logic && buffer.getEnergyStored() > 0 && overheatTicks == 0;
 
         // Voyants (client seulement : pas de mise à jour des voisins)
         BlockState shown = state.setValue(LogicGateBlock.INPUT_A, a)
                 .setValue(LogicGateBlock.INPUT_B, b)
                 .setValue(LogicGateBlock.OUTPUT, outputLit);
         if (shown != state) level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS);
+    }
+
+    // ── Évaluation en deux phases ──────────────────────────────────────────
+    //
+    // Chaque tick :
+    //  1. phase de lecture : chaque porte lit ses entrées et calcule sa sortie (tick) ; rien de ce
+    //     qu'une porte voit ne change pendant cette phase, donc l'ordre des portes n'a aucun effet ;
+    //  2. publication (publishAll, avant les réseaux) : toutes les sorties sont publiées ensemble,
+    //     la protection contre l'oscillation s'applique et les portes puisent leur énergie directe ;
+    //  3. les réseaux distribuent l'énergie ;
+    //  4. fin de tick (endTickAll) : les compteurs de débit repartent de zéro.
+    // Chaque porte ajoute donc exactement un tick de délai, quel que soit l'ordre de chargement.
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel serverLevel) {
+            pendingOutput = outputActive;
+            gatesOf(serverLevel.dimension()).add(this);
+        }
+    }
+
+    @Override
+    public void setRemoved() {
+        super.setRemoved();
+        if (level != null && !level.isClientSide()) {
+            ConcurrentSkipListSet<LogicGateBlockEntity> gates = ACTIVE.get(level.dimension());
+            if (gates != null) gates.remove(this);
+        }
+    }
+
+    /** Phase de publication : à appeler après le tick des entités de bloc, avant celui des réseaux. */
+    public static void publishAll(ServerLevel level) {
+        ConcurrentSkipListSet<LogicGateBlockEntity> gates = ACTIVE.get(level.dimension());
+        if (gates == null) return;
+        for (LogicGateBlockEntity gate : gates) gate.publish(level);
+    }
+
+    /** Fin de tick : à appeler après le tick des réseaux. */
+    public static void endTickAll(ServerLevel level) {
+        ConcurrentSkipListSet<LogicGateBlockEntity> gates = ACTIVE.get(level.dimension());
+        if (gates == null) return;
+        for (LogicGateBlockEntity gate : gates) {
+            Arrays.fill(gate.receivedThisTick, 0);
+            gate.extractedThisTick = 0;
+        }
+    }
+
+    /** Vide le registre (arrêt du serveur). */
+    public static void clearAll() {
+        ACTIVE.clear();
+    }
+
+    private void publish(ServerLevel serverLevel) {
+        // Faces d'alimentation raccordées directement à une machine (sans câble) : on puise nous-mêmes
+        int rate = ElectraConfig.GATE_TRANSFER_RATE.get();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            if (roleOf(side) != Role.POWER) continue;
+            int room = buffer.getMaxEnergyStored() - buffer.getEnergyStored();
+            int pulled = EnergySignals.pullDirect(serverLevel, worldPosition, side, Math.min(rate, room));
+            if (pulled > 0) {
+                buffer.insertInternal(pulled);
+                receivedThisTick[side.get3DDataValue()] += pulled;
+            }
+        }
+
+        if (overheatTicks > 0) {
+            // Coupée : sortie éteinte, un peu de fumée, puis redémarrage
+            overheatTicks--;
+            heat = 0;
+            pendingOutput = false;
+            outputActive = false;
+            if (overheatTicks % 10 == 0) smoke(serverLevel, 2);
+            setChanged();
+            return;
+        }
+
+        if (ElectraConfig.GATE_OVERHEAT_ENABLED.get()) {
+            int maxToggles = ElectraConfig.GATE_OVERHEAT_MAX_TOGGLES.get();
+            int window = ElectraConfig.GATE_OVERHEAT_WINDOW_TICKS.get();
+            heat = Math.max(0, heat - maxToggles);                    // chaque tick refroidit un peu
+            if (pendingOutput != outputActive) heat += window;        // chaque changement de sortie chauffe
+            if (heat > maxToggles * window) {
+                overheatTicks = ElectraConfig.GATE_OVERHEAT_COOLDOWN_TICKS.get();
+                heat = 0;
+                pendingOutput = false;
+                outputActive = false;
+                serverLevel.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6f, 1.4f);
+                smoke(serverLevel, 8);
+                setChanged();
+                return;
+            }
+        }
+        outputActive = pendingOutput;
+    }
+
+    private void smoke(ServerLevel serverLevel, int count) {
+        serverLevel.sendParticles(ParticleTypes.SMOKE,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5,
+                count, 0.15, 0.1, 0.15, 0.01);
     }
 
     // ── Compteur et temporisateur ──────────────────────────────────────────
@@ -258,6 +375,8 @@ public class LogicGateBlockEntity extends BlockEntity {
         tag.putBoolean("previousA", previousA);
         tag.putLongArray("history", history);
         tag.putInt("historyIndex", historyIndex);
+        tag.putInt("heat", heat);
+        tag.putInt("overheatTicks", overheatTicks);
     }
 
     @Override
@@ -274,5 +393,8 @@ public class LogicGateBlockEntity extends BlockEntity {
         long[] saved = tag.getLongArray("history");
         for (int i = 0; i < history.length; i++) history[i] = i < saved.length ? saved[i] : 0L;
         historyIndex = Math.floorMod(tag.getInt("historyIndex"), HISTORY_SIZE);
+        heat = tag.getInt("heat");
+        overheatTicks = tag.getInt("overheatTicks");
+        pendingOutput = outputActive;
     }
 }

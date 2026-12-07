@@ -68,6 +68,10 @@ public final class ElectraConfig {
     // ── Logic gates and lamps ─────────────────────────────────────────────
     public static final ModConfigSpec.IntValue GATE_TRANSFER_RATE;
     public static final ModConfigSpec.IntValue GATE_BUFFER;
+    public static final ModConfigSpec.BooleanValue GATE_OVERHEAT_ENABLED;
+    public static final ModConfigSpec.IntValue GATE_OVERHEAT_MAX_TOGGLES;
+    public static final ModConfigSpec.IntValue GATE_OVERHEAT_WINDOW_TICKS;
+    public static final ModConfigSpec.IntValue GATE_OVERHEAT_COOLDOWN_TICKS;
     public static final ModConfigSpec.IntValue LAMP_CONSUMPTION;
 
     // ── Wires ──────────────────────────────────────────────────────────────
@@ -257,6 +261,20 @@ public final class ElectraConfig {
         GATE_BUFFER = builder
                 .comment("Internal buffer of a gate or switch (FE).")
                 .defineInRange("gateBuffer", 1_000, 10, 1_000_000);
+        GATE_OVERHEAT_ENABLED = builder
+                .comment("A gate whose output flips too fast (typically a loop feeding its own input) overheats:",
+                         "its output is cut for a while, with smoke. Nothing is destroyed. Disable for very fast circuits.")
+                .define("overheatProtection", true);
+        GATE_OVERHEAT_MAX_TOGGLES = builder
+                .comment("Output changes allowed per overheatWindowTicks before a gate overheats.",
+                         "The default (10 per 20 ticks) lets every clock setting through but stops a gate flipping every tick.")
+                .defineInRange("overheatMaxToggles", 10, 1, 1_000);
+        GATE_OVERHEAT_WINDOW_TICKS = builder
+                .comment("Length of the period over which output changes are counted (ticks, 20 = 1 second).")
+                .defineInRange("overheatWindowTicks", 20, 1, 1_200);
+        GATE_OVERHEAT_COOLDOWN_TICKS = builder
+                .comment("How long an overheated gate stays cut before it restarts (ticks, 20 = 1 second).")
+                .defineInRange("overheatCooldownTicks", 100, 1, 6_000);
         LAMP_CONSUMPTION = builder
                 .comment("Energy used by a lit Electric Lamp (FE/tick). 0 = free.")
                 .defineInRange("lampConsumption", 1, 0, 20);
