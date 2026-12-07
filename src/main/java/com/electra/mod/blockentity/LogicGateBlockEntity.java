@@ -27,8 +27,9 @@ import java.util.Arrays;
  * 2. calcule la sortie (GateType#evaluate) ;
  * 3. tant que la sortie est active, laisse le réseau aval puiser dans sa petite réserve.
  *
- * La réserve se remplit par les faces d'alimentation : les entrées pour AND / OR,
- * l'arrière pour NOT et l'interrupteur. Chaque porte ajoute un tick de délai, comme un répéteur.
+ * La réserve se remplit par les faces d'alimentation : les entrées pour AND / OR / XOR,
+ * l'arrière pour toutes les autres (NOT, NAND, NOR, XNOR, bascule, compteur, temporisateur,
+ * interrupteur, horloge). Chaque porte ajoute un tick de délai, comme un répéteur.
  */
 public class LogicGateBlockEntity extends BlockEntity {
 
@@ -45,6 +46,20 @@ public class LogicGateBlockEntity extends BlockEntity {
     // Horloge : phase en cours et ticks écoulés dans cette phase
     private boolean clockPhaseOn = true;
     private int clockTimer = 0;
+
+    // Bascule SR : état mémorisé
+    private boolean latched = false;
+
+    // Compteur : impulsions comptées, seuil, et état précédent de l'entrée A (détection du front montant)
+    private static final int[] COUNTER_TARGETS = {2, 3, 4, 5, 8, 10, 16, 32};
+    private int counterValue = 0;
+    private int counterTarget = COUNTER_TARGETS[0];
+    private boolean previousA = false;
+
+    // Temporisateur : historique de l'entrée A, un bit par tick (128 ticks, le retard maximal est de 80)
+    private static final int HISTORY_SIZE = 128;
+    private final long[] history = new long[HISTORY_SIZE / 64];
+    private int historyIndex = 0;
 
     private final IEnergyStorage[] sideStorages = new IEnergyStorage[6];
 
@@ -63,9 +78,9 @@ public class LogicGateBlockEntity extends BlockEntity {
         Direction facing = getBlockState().getValue(LogicGateBlock.FACING);
         GateType type = type();
         if (side == facing) return Role.OUTPUT;
-        if (type.hasInputs() && (side == LogicGateBlock.inputA(facing) || side == LogicGateBlock.inputB(facing))) {
-            return type.inputsCarryPower() ? Role.POWER : Role.SIGNAL;
-        }
+        boolean isInput = (type.hasInputs() && side == LogicGateBlock.inputA(facing))
+                || (type.hasInputB() && side == LogicGateBlock.inputB(facing));
+        if (isInput) return type.inputsCarryPower() ? Role.POWER : Role.SIGNAL;
         if (type.hasPowerSide() && side == LogicGateBlock.powerSide(facing)) return Role.POWER;
         return Role.NONE;
     }
@@ -105,9 +120,34 @@ public class LogicGateBlockEntity extends BlockEntity {
         }
 
         boolean a = type.hasInputs() && EnergySignals.isPowered(level, worldPosition, LogicGateBlock.inputA(facing));
-        boolean b = type.hasInputs() && EnergySignals.isPowered(level, worldPosition, LogicGateBlock.inputB(facing));
+        boolean b = type.hasInputB() && EnergySignals.isPowered(level, worldPosition, LogicGateBlock.inputB(facing));
         boolean logic;
         if (type == GateType.SWITCH) logic = type.evaluate(state.getValue(LogicGateBlock.ON), false);
+        else if (type == GateType.LATCH) {
+            boolean before = latched;
+            if (b) latched = false;          // la remise à zéro l'emporte sur l'armement
+            else if (a) latched = true;
+            if (latched != before) setChanged();
+            logic = latched;
+        }
+        else if (type == GateType.COUNTER) {
+            int before = counterValue;
+            if (b) counterValue = 0;
+            else if (a && !previousA) counterValue = Math.min(counterValue + 1, counterTarget);   // front montant
+            previousA = a;
+            if (counterValue != before) setChanged();
+            logic = counterValue >= counterTarget;
+        }
+        else if (type == GateType.TIMER) {
+            int delayTicks = LogicGateBlock.clockPhaseTicks(state.getValue(LogicGateBlock.DELAY));
+            setHistoryBit(historyIndex, a);
+            logic = getHistoryBit(Math.floorMod(historyIndex - delayTicks, HISTORY_SIZE));
+            historyIndex = (historyIndex + 1) % HISTORY_SIZE;
+            if (a != previousA) {            // on ne marque la sauvegarde qu'aux changements d'entrée
+                previousA = a;
+                setChanged();
+            }
+        }
         else if (type == GateType.CLOCK) {
             if (++clockTimer >= LogicGateBlock.clockPhaseTicks(state.getValue(LogicGateBlock.DELAY))) {
                 clockTimer = 0;
@@ -116,7 +156,6 @@ public class LogicGateBlockEntity extends BlockEntity {
             }
             logic = type.evaluate(clockPhaseOn, false);
         }
-        else if (type == GateType.OR && state.getValue(LogicGateBlock.EXCLUSIVE)) logic = a ^ b;   // XOR
         else logic = type.evaluate(a, b);
         outputActive = logic;
         boolean outputLit = logic && buffer.getEnergyStored() > 0;
@@ -126,6 +165,33 @@ public class LogicGateBlockEntity extends BlockEntity {
                 .setValue(LogicGateBlock.INPUT_B, b)
                 .setValue(LogicGateBlock.OUTPUT, outputLit);
         if (shown != state) level.setBlock(worldPosition, shown, Block.UPDATE_CLIENTS);
+    }
+
+    // ── Compteur et temporisateur ──────────────────────────────────────────
+
+    /** Passe au seuil suivant du compteur, remet le compte à zéro et renvoie le nouveau seuil. */
+    public int cycleCounterTarget() {
+        int next = COUNTER_TARGETS[0];
+        for (int i = 0; i < COUNTER_TARGETS.length; i++) {
+            if (COUNTER_TARGETS[i] == counterTarget) {
+                next = COUNTER_TARGETS[(i + 1) % COUNTER_TARGETS.length];
+                break;
+            }
+        }
+        counterTarget = next;
+        counterValue = 0;
+        setChanged();
+        return counterTarget;
+    }
+
+    private boolean getHistoryBit(int index) {
+        return (history[index >> 6] >>> (index & 63) & 1L) != 0;
+    }
+
+    private void setHistoryBit(int index, boolean value) {
+        long mask = 1L << (index & 63);
+        if (value) history[index >> 6] |= mask;
+        else history[index >> 6] &= ~mask;
     }
 
     // ── Capacités par face ─────────────────────────────────────────────────
@@ -186,6 +252,12 @@ public class LogicGateBlockEntity extends BlockEntity {
         tag.putBoolean("output", outputActive);
         tag.putBoolean("clockPhaseOn", clockPhaseOn);
         tag.putInt("clockTimer", clockTimer);
+        tag.putBoolean("latched", latched);
+        tag.putInt("counterValue", counterValue);
+        tag.putInt("counterTarget", counterTarget);
+        tag.putBoolean("previousA", previousA);
+        tag.putLongArray("history", history);
+        tag.putInt("historyIndex", historyIndex);
     }
 
     @Override
@@ -195,5 +267,12 @@ public class LogicGateBlockEntity extends BlockEntity {
         outputActive = tag.getBoolean("output");
         clockPhaseOn = !tag.contains("clockPhaseOn") || tag.getBoolean("clockPhaseOn");
         clockTimer = tag.getInt("clockTimer");
+        latched = tag.getBoolean("latched");
+        counterValue = tag.getInt("counterValue");
+        counterTarget = tag.contains("counterTarget") ? tag.getInt("counterTarget") : COUNTER_TARGETS[0];
+        previousA = tag.getBoolean("previousA");
+        long[] saved = tag.getLongArray("history");
+        for (int i = 0; i < history.length; i++) history[i] = i < saved.length ? saved[i] : 0L;
+        historyIndex = Math.floorMod(tag.getInt("historyIndex"), HISTORY_SIZE);
     }
 }

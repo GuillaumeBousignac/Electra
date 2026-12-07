@@ -67,10 +67,8 @@ public class LogicGateBlock extends BaseEntityBlock {
     public static final BooleanProperty OUTPUT = BooleanProperty.create("output");
     /** Interrupteur enclenché (inutilisé par les portes). */
     public static final BooleanProperty ON = BooleanProperty.create("on");
-    /** Horloge : réglage de la durée de chaque phase, de 1 à 4 (voir clockPhaseTicks). Inutilisé ailleurs. */
+    /** Horloge et temporisateur : réglage de la durée, de 1 à 4 (voir clockPhaseTicks). Inutilisé ailleurs. */
     public static final IntegerProperty DELAY = BlockStateProperties.DELAY;
-    /** Porte OU en mode OU exclusif (XOR). Inutilisé par les autres types. */
-    public static final BooleanProperty EXCLUSIVE = BooleanProperty.create("exclusive");
 
     private final GateType type;
     private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
@@ -81,7 +79,7 @@ public class LogicGateBlock extends BaseEntityBlock {
         registerDefaultState(stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(INPUT_A, false).setValue(INPUT_B, false)
-                .setValue(OUTPUT, false).setValue(ON, false).setValue(EXCLUSIVE, false).setValue(DELAY, 1));
+                .setValue(OUTPUT, false).setValue(ON, false).setValue(DELAY, 1));
         for (Direction facing : Direction.Plane.HORIZONTAL) shapes.put(facing, buildShape(facing));
     }
 
@@ -106,7 +104,8 @@ public class LogicGateBlock extends BaseEntityBlock {
     /** Faces raccordables (câbles et capacité FE) pour une orientation donnée. */
     public boolean isPort(Direction facing, Direction side) {
         if (side == facing) return true;
-        if (type.hasInputs() && (side == inputA(facing) || side == inputB(facing))) return true;
+        if (type.hasInputs() && side == inputA(facing)) return true;
+        if (type.hasInputB() && side == inputB(facing)) return true;
         return type.hasPowerSide() && side == powerSide(facing);
     }
 
@@ -136,7 +135,7 @@ public class LogicGateBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, INPUT_A, INPUT_B, OUTPUT, ON, EXCLUSIVE, DELAY);
+        builder.add(FACING, INPUT_A, INPUT_B, OUTPUT, ON, DELAY);
     }
 
     /** La sortie pointe vers l'avant du joueur, comme un répéteur posé « dans le sens du courant ». */
@@ -156,30 +155,29 @@ public class LogicGateBlock extends BaseEntityBlock {
     }
 
     // ── Interaction : l'interrupteur se manœuvre au clic droit ;
-    //    la porte OU passe en XOR (et inversement) accroupi + clic droit, main vide ─────
+    //    l'horloge, le temporisateur et le compteur se règlent au clic droit, main vide ─────
 
     @Override
     protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level,
                                                         @NotNull BlockPos pos, @NotNull Player player,
                                                         @NotNull BlockHitResult hit) {
-        if (type == GateType.OR && player.isShiftKeyDown()) {
-            if (!level.isClientSide()) {
-                boolean exclusive = !state.getValue(EXCLUSIVE);
-                level.setBlock(pos, state.setValue(EXCLUSIVE, exclusive), Block.UPDATE_ALL);
-                level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, exclusive ? 0.6f : 0.5f);
-                player.displayClientMessage(Component.translatable(
-                        exclusive ? "message.electra.gate_mode_xor" : "message.electra.gate_mode_or"), true);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-        if (type == GateType.CLOCK) {
+        if (type == GateType.CLOCK || type == GateType.TIMER) {
             if (!level.isClientSide()) {
                 int delay = state.getValue(DELAY) % 4 + 1;
                 level.setBlock(pos, state.setValue(DELAY, delay), Block.UPDATE_ALL);
                 level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.5f + 0.1f * delay);
                 int ticks = clockPhaseTicks(delay);
                 String seconds = ticks % 20 == 0 ? String.valueOf(ticks / 20) : String.valueOf(ticks / 20.0);
-                player.displayClientMessage(Component.translatable("message.electra.clock_phase", seconds), true);
+                player.displayClientMessage(Component.translatable(
+                        type == GateType.CLOCK ? "message.electra.clock_phase" : "message.electra.timer_delay", seconds), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (type == GateType.COUNTER) {
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof LogicGateBlockEntity gate) {
+                int target = gate.cycleCounterTarget();
+                level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.6f);
+                player.displayClientMessage(Component.translatable("message.electra.counter_target", target), true);
             }
             return InteractionResult.sidedSuccess(level.isClientSide());
         }

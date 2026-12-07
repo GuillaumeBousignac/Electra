@@ -5,16 +5,6 @@
         "model": "electra:block/or_gate"
       },
       "when": {
-        "exclusive": "false",
-        "facing": "north"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/xor_gate"
-      },
-      "when": {
-        "exclusive": "true",
         "facing": "north"
       }
     },
@@ -51,17 +41,6 @@
         "y": 90
       },
       "when": {
-        "exclusive": "false",
-        "facing": "east"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/xor_gate",
-        "y": 90
-      },
-      "when": {
-        "exclusive": "true",
         "facing": "east"
       }
     },
@@ -101,17 +80,6 @@
         "y": 180
       },
       "when": {
-        "exclusive": "false",
-        "facing": "south"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/xor_gate",
-        "y": 180
-      },
-      "when": {
-        "exclusive": "true",
         "facing": "south"
       }
     },
@@ -151,17 +119,6 @@
         "y": 270
       },
       "when": {
-        "exclusive": "false",
-        "facing": "west"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/xor_gate",
-        "y": 270
-      },
-      "when": {
-        "exclusive": "true",
         "facing": "west"
       }
     },

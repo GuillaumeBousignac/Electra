@@ -28,15 +28,6 @@
     },
     {
       "apply": {
-        "model": "electra:block/logic_gate_led_b"
-      },
-      "when": {
-        "facing": "north",
-        "input_b": "true"
-      }
-    },
-    {
-      "apply": {
         "model": "electra:block/not_gate",
         "y": 90
       },
@@ -62,16 +53,6 @@
       "when": {
         "facing": "east",
         "input_a": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/logic_gate_led_b",
-        "y": 90
-      },
-      "when": {
-        "facing": "east",
-        "input_b": "true"
       }
     },
     {
@@ -105,16 +86,6 @@
     },
     {
       "apply": {
-        "model": "electra:block/logic_gate_led_b",
-        "y": 180
-      },
-      "when": {
-        "facing": "south",
-        "input_b": "true"
-      }
-    },
-    {
-      "apply": {
         "model": "electra:block/not_gate",
         "y": 270
       },
@@ -140,16 +111,6 @@
       "when": {
         "facing": "west",
         "input_a": "true"
-      }
-    },
-    {
-      "apply": {
-        "model": "electra:block/logic_gate_led_b",
-        "y": 270
-      },
-      "when": {
-        "facing": "west",
-        "input_b": "true"
       }
     }
   ]

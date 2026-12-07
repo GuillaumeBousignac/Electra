@@ -21,6 +21,13 @@
     "electra:and_gate",
     "electra:or_gate",
     "electra:not_gate",
+    "electra:nand_gate",
+    "electra:nor_gate",
+    "electra:xor_gate",
+    "electra:xnor_gate",
+    "electra:sr_latch",
+    "electra:counter",
+    "electra:delay_timer",
     "electra:energy_switch",
     "electra:energy_clock"
   ]

@@ -241,25 +241,18 @@ public class ModBlockStateProvider extends BlockStateProvider {
         for (GateType type : GateType.values()) {
             LogicGateBlock gate = ModBlocks.LOGIC_GATES.get(type).get();
             ModelFile gateModel = models().getExistingFile(modLoc("block/" + type.id()));
-            ModelFile xorModel = models().getExistingFile(modLoc("block/xor_gate"));
             var builder = getMultipartBuilder(gate);
             for (Direction facing : Direction.Plane.HORIZONTAL) {
                 int rotation = ((int) facing.toYRot() + 180) % 360;
-                if (type == GateType.OR) {
-                    // Même boîtier ; seul le symbole du dessus change en mode XOR
-                    builder.part().modelFile(gateModel).rotationY(rotation).addModel()
-                            .condition(LogicGateBlock.FACING, facing).condition(LogicGateBlock.EXCLUSIVE, false).end();
-                    builder.part().modelFile(xorModel).rotationY(rotation).addModel()
-                            .condition(LogicGateBlock.FACING, facing).condition(LogicGateBlock.EXCLUSIVE, true).end();
-                } else {
-                    builder.part().modelFile(gateModel).rotationY(rotation).addModel()
-                            .condition(LogicGateBlock.FACING, facing).end();
-                }
+                builder.part().modelFile(gateModel).rotationY(rotation).addModel()
+                        .condition(LogicGateBlock.FACING, facing).end();
                 builder.part().modelFile(ledOutput).rotationY(rotation).addModel()
                         .condition(LogicGateBlock.FACING, facing).condition(LogicGateBlock.OUTPUT, true).end();
                 if (type.hasInputs()) {
                     builder.part().modelFile(ledA).rotationY(rotation).addModel()
                             .condition(LogicGateBlock.FACING, facing).condition(LogicGateBlock.INPUT_A, true).end();
+                }
+                if (type.hasInputB()) {
                     builder.part().modelFile(ledB).rotationY(rotation).addModel()
                             .condition(LogicGateBlock.FACING, facing).condition(LogicGateBlock.INPUT_B, true).end();
                 }

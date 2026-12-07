@@ -75,8 +75,13 @@ Small boxes placed in line with your cables. The output faces the way you look w
 | Component | Behaviour |
 |---|---|
 | **AND Gate** | Output powered when both inputs are powered. Draws its energy from the inputs. |
-| **OR Gate** | Output powered when at least one input is powered. Sneak + right-click to switch to **XOR** (exactly one input). |
-| **NOT Gate** | Output powered from the back while no input is powered. |
+| **OR Gate** | Output powered when at least one input is powered. |
+| **XOR Gate** | Output powered when exactly one input is powered. Draws its energy from the inputs. |
+| **NOT Gate** | Single input (left side). Output powered from the back while the input is off. |
+| **NAND / NOR / XNOR Gates** | Inverted AND, OR and XOR. Powered from the back. Craft them from the base gate + a redstone torch. |
+| **SR Latch** | One-bit memory: left input sets the output, right input resets it (reset wins). |
+| **Counter** | Counts pulses on the left input, right input resets. Output on once the target is reached. Right-click to change the target. |
+| **Delay Timer** | Repeats its single input on the output after a delay. Right-click: 0.5, 1, 2 or 4 seconds. |
 | **Energy Switch** | Right-click to let power flow from the back to the front. |
 | **Energy Clock** | Turns the power from the back on and off in a loop. Right-click to set each phase: 0.5, 1, 2 or 4 seconds. |
 

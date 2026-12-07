@@ -247,7 +247,7 @@ public final class ElectraConfig {
                 .defineInRange("spinDownTicks", 100, 1, 12_000);
         builder.pop();
 
-        builder.comment("Logic gates (AND, OR, NOT), Energy Switch and Electric Lamp.",
+        builder.comment("Logic gates (AND, OR, XOR, NOT, NAND, NOR, XNOR), SR Latch, Counter, Delay Timer, Energy Switch, Energy Clock and Electric Lamp.",
                         "An input counts as active while its cable holds energy or is being fed;",
                         "cables no longer fed by any source discharge quickly (see wires.dischargeTicks).")
                 .push("logic");

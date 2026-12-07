@@ -39,6 +39,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.LOGIC_GATES.get(GateType.AND).get(), "AND Gate");
         add(ModBlocks.LOGIC_GATES.get(GateType.OR).get(), "OR Gate");
         add(ModBlocks.LOGIC_GATES.get(GateType.NOT).get(), "NOT Gate");
+        add(ModBlocks.LOGIC_GATES.get(GateType.NAND).get(), "NAND Gate");
+        add(ModBlocks.LOGIC_GATES.get(GateType.NOR).get(), "NOR Gate");
+        add(ModBlocks.LOGIC_GATES.get(GateType.XOR).get(), "XOR Gate");
+        add(ModBlocks.LOGIC_GATES.get(GateType.XNOR).get(), "XNOR Gate");
+        add(ModBlocks.LOGIC_GATES.get(GateType.LATCH).get(), "SR Latch");
+        add(ModBlocks.LOGIC_GATES.get(GateType.COUNTER).get(), "Counter");
+        add(ModBlocks.LOGIC_GATES.get(GateType.TIMER).get(), "Delay Timer");
         add(ModBlocks.LOGIC_GATES.get(GateType.SWITCH).get(), "Energy Switch");
         add(ModBlocks.LOGIC_GATES.get(GateType.CLOCK).get(), "Energy Clock");
         add(ModBlocks.ELECTRIC_LAMP.get(), "Electric Lamp");
@@ -78,10 +85,17 @@ public class ModLanguageProvider extends LanguageProvider {
 
         // ── Infobulles ─────────────────────────────────────────────────────
         add("tooltip.electra.and_gate", "Output powered when both side inputs are powered");
-        add("tooltip.electra.or_gate", "Output powered when at least one side input is powered. Sneak + right-click: switch to XOR (exactly one input)");
-        add("message.electra.gate_mode_or", "Mode: OR");
-        add("message.electra.gate_mode_xor", "Mode: XOR (exclusive OR)");
-        add("tooltip.electra.not_gate", "Output powered from the back while no side input is powered");
+        add("tooltip.electra.or_gate", "Output powered when at least one side input is powered");
+        add("tooltip.electra.not_gate", "Output powered from the back while the input (left side) is not powered");
+        add("tooltip.electra.nand_gate", "Output powered from the back unless both side inputs are powered");
+        add("tooltip.electra.nor_gate", "Output powered from the back while no side input is powered");
+        add("tooltip.electra.xor_gate", "Output powered when exactly one side input is powered");
+        add("tooltip.electra.xnor_gate", "Output powered from the back when both side inputs are powered or both are off");
+        add("tooltip.electra.sr_latch", "Left input sets the output, right input resets it (reset wins). The output keeps its state. Powered from the back");
+        add("tooltip.electra.counter", "Counts pulses on the left input and resets on the right input. Output powered once the target is reached. Right-click: change the target");
+        add("message.electra.counter_target", "Counter: output after %s pulses");
+        add("tooltip.electra.delay_timer", "Repeats the left input on its output after a delay. Powered from the back. Right-click: change the delay");
+        add("message.electra.timer_delay", "Delay: %s s");
         add("tooltip.electra.energy_switch", "Right-click to let power flow from the back to the front");
         add("tooltip.electra.energy_clock", "Turns the power from the back on and off in a loop. Right-click: change the phase length");
         add("message.electra.clock_phase", "Clock: %1$s s on, then %1$s s off");

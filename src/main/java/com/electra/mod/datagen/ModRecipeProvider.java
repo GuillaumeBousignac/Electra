@@ -208,6 +208,30 @@ public class ModRecipeProvider extends RecipeProvider {
         gate(output, GateType.NOT, new String[]{" T ", "WGW"});
         gate(output, GateType.AND, new String[]{"T T", "WGW"});
         gate(output, GateType.OR, new String[]{" T ", "WGW", " T "});
+        // Portes dérivées : une porte de base + une torche de redstone (inversion) ou un composant dédié
+        derivedGate(output, GateType.NAND, GateType.AND, Items.REDSTONE_TORCH);
+        derivedGate(output, GateType.NOR, GateType.OR, Items.REDSTONE_TORCH);
+        derivedGate(output, GateType.XNOR, GateType.XOR, Items.REDSTONE_TORCH);
+        gate(output, GateType.XOR, new String[]{"T T", "WGW", " T "});
+        gate(output, GateType.LATCH, new String[]{"TGT", "WGW"});
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.LOGIC_GATE_ITEMS.get(GateType.COUNTER).get())
+                .pattern(" H ")
+                .pattern("WGW")
+                .pattern(" T ")
+                .define('H', Items.HOPPER)
+                .define('G', ModTags.Items.INGOTS_ROSE_GOLD)
+                .define('W', bareWire)
+                .define('T', Items.REDSTONE_TORCH)
+                .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
+                .save(output);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.LOGIC_GATE_ITEMS.get(GateType.TIMER).get())
+                .pattern(" S ")
+                .pattern("WGW")
+                .define('S', Items.SAND)
+                .define('G', ModTags.Items.INGOTS_ROSE_GOLD)
+                .define('W', bareWire)
+                .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
+                .save(output);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.LOGIC_GATE_ITEMS.get(GateType.SWITCH).get(), 2)
                 .pattern(" L ")
                 .pattern("WGW")
@@ -511,6 +535,15 @@ public class ModRecipeProvider extends RecipeProvider {
                 .define('G', ModTags.Items.INGOTS_ROSE_GOLD)
                 .define('W', ModBlocks.BARE_WIRE_ITEM.get())
                 .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
+                .save(output);
+    }
+
+    /** Porte inversée : la porte de base + une torche, sans rien perdre du reste. */
+    private static void derivedGate(RecipeOutput output, GateType type, GateType base, Item extra) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, ModBlocks.LOGIC_GATE_ITEMS.get(type).get())
+                .requires(ModBlocks.LOGIC_GATE_ITEMS.get(base).get())
+                .requires(extra)
+                .unlockedBy("has_" + base.id(), has(ModBlocks.LOGIC_GATE_ITEMS.get(base).get()))
                 .save(output);
     }
 

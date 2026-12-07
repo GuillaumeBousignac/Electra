@@ -38,7 +38,7 @@ Electra doesn't give you a perfect factory. **It gives you the building blocks �
 
 ## Control it
 
-- **FE logic gates** — AND, OR (switchable to XOR), NOT, an Energy Switch and an adjustable Energy Clock. Electricity itself is the signal: no redstone needed.
+- **FE logic gates** — AND, OR, XOR, NOT, NAND, NOR, XNOR, an SR Latch, a Counter, a Delay Timer, an Energy Switch and an adjustable Energy Clock. Electricity itself is the signal: no redstone needed.
 - **Redstone Converter** — turns a powered network into a redstone signal, for everything vanilla.
 
 ## See it
