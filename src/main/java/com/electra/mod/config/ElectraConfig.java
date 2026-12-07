@@ -104,6 +104,9 @@ public final class ElectraConfig {
     public static final ModConfigSpec.BooleanValue DYNAMO_SOUND_ENABLED;
     public static final ModConfigSpec.BooleanValue GUIDE_SOUNDS_ENABLED;
 
+    // ── Guide book ─────────────────────────────────────────────────────────
+    public static final ModConfigSpec.BooleanValue START_WITH_GUIDE_BOOK;
+
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
 
@@ -378,6 +381,13 @@ public final class ElectraConfig {
         GUIDE_SOUNDS_ENABLED = builder
                 .comment("Page-turning sounds of the Electra Guide book.")
                 .define("guideSounds", true);
+        builder.pop();
+
+        builder.comment("Electra Guide book.").push("guide");
+        START_WITH_GUIDE_BOOK = builder
+                .comment("Give the Electra Guide to every player the first time they join the world.",
+                         "Each player gets it only once; players who joined before it was enabled get it on their next login.")
+                .define("startWithGuideBook", false);
         builder.pop();
 
         SPEC = builder.build();
