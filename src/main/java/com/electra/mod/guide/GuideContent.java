@@ -165,7 +165,8 @@ public final class GuideContent {
                     heading("Energy Clock"),
                     text("Cuts and restores the energy from the back to the front, in a loop. Right-click to change the length of each phase."),
                     heading("Redstone Converter"),
-                    text("Gives a redstone signal whenever a wire next to it belongs to a powered network. Use it to connect your circuits to doors, pistons and anything else that reads redstone."))),
+                    text("Gives a redstone signal whenever a wire next to it belongs to a powered network. Use it to connect your circuits to doors, pistons and anything else that reads redstone."),
+                    text("Sneak and right-click it to reverse it: it then reads a redstone signal and gives a very weak current to the wires next to it. That is enough for logic gates to see a signal, not to run machines. Its window turns blue in this mode."))),
             new Chapter("lamps", "Lamps", List.of(
                     text("The Electric Lamp lights up while powered. Lamps that touch each other share their power, so a large sign needs only one connection. Right-click a lamp with a dye to colour its glass."),
                     heading("Stickers"),

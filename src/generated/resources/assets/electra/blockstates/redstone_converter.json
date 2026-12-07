@@ -1,10 +1,16 @@
 {
   "variants": {
-    "powered=false": {
+    "from_redstone=false,powered=false": {
       "model": "electra:block/redstone_converter"
     },
-    "powered=true": {
+    "from_redstone=false,powered=true": {
       "model": "electra:block/redstone_converter_on"
+    },
+    "from_redstone=true,powered=false": {
+      "model": "electra:block/redstone_converter_in"
+    },
+    "from_redstone=true,powered=true": {
+      "model": "electra:block/redstone_converter_in_on"
     }
   }
 }

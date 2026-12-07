@@ -112,7 +112,8 @@ Right-click a lamp with a sticker to put a symbol on it. Then:
 Each sticker is crafted from paper, a slime ball and one themed ingredient (8 stickers per craft). Tool, item and mob symbols are generated from the game's own textures when they load, so they follow your resource pack.
 
 ### 🔴 Redstone Converter
-- Emits a redstone signal when an adjacent cable network holds energy.
+- Energy → redstone (default): emits a redstone signal when an adjacent cable network is powered.
+- Sneak + right-click to reverse it: redstone → energy. While it receives a redstone signal it gives a very weak current (2 FE/tick by default, `redstoneConverterSignalRate` in the config), enough for logic gates to read a signal but not to run machines. Its window turns blue in this mode.
 
 ### 📟 Energy Meter
 - Hold it and look at any FE block — Electra's or another mod's — to read its stored energy.

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_bare_wire": {
+    "has_rose_gold_ingot": {
       "conditions": {
         "items": [
           {
-            "items": "electra:bare_wire"
+            "items": "#c:ingots/rose_gold"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_bare_wire"
+      "has_rose_gold_ingot"
     ]
   ],
   "rewards": {

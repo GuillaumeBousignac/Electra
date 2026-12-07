@@ -33,6 +33,10 @@ public final class ModCapabilities {
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.ELECTRIC_LAMP_BE.get(), (be, side) -> be.getEnergyStorage());
 
+        // Convertisseur : source de courant faible dans le sens redstone → énergie, rien dans l'autre
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.REDSTONE_CONVERTER_BE.get(), (be, side) -> be.getEnergyStorage());
+
         // ── Fluides : tuyau (verser seulement), pompe (puiser seulement), réservoir (les deux), arroseur (verser seulement)
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
                 ModBlockEntities.IRON_PIPE_BE.get(), (be, side) -> be.getExternalHandler());

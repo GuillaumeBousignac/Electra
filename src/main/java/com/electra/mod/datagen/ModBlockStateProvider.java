@@ -60,11 +60,24 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/redstone_converter_side_on"),
                 modLoc("block/redstone_converter_bottom"),
                 modLoc("block/redstone_converter_top_on"));
+        // Sens redstone → énergie : mêmes textures, fenêtre bleue (la couleur du FE)
+        ModelFile converterInOff = models().cubeBottomTop("redstone_converter_in",
+                modLoc("block/redstone_converter_in_side"),
+                modLoc("block/redstone_converter_bottom"),
+                modLoc("block/redstone_converter_in_top"));
+        ModelFile converterInOn = models().cubeBottomTop("redstone_converter_in_on",
+                modLoc("block/redstone_converter_in_side_on"),
+                modLoc("block/redstone_converter_bottom"),
+                modLoc("block/redstone_converter_in_top_on"));
         getVariantBuilder(ModBlocks.REDSTONE_CONVERTER.get())
-                .partialState().with(RedstoneConverterBlock.POWERED, false)
+                .partialState().with(RedstoneConverterBlock.FROM_REDSTONE, false).with(RedstoneConverterBlock.POWERED, false)
                 .modelForState().modelFile(converterOff).addModel()
-                .partialState().with(RedstoneConverterBlock.POWERED, true)
-                .modelForState().modelFile(converterOn).addModel();
+                .partialState().with(RedstoneConverterBlock.FROM_REDSTONE, false).with(RedstoneConverterBlock.POWERED, true)
+                .modelForState().modelFile(converterOn).addModel()
+                .partialState().with(RedstoneConverterBlock.FROM_REDSTONE, true).with(RedstoneConverterBlock.POWERED, false)
+                .modelForState().modelFile(converterInOff).addModel()
+                .partialState().with(RedstoneConverterBlock.FROM_REDSTONE, true).with(RedstoneConverterBlock.POWERED, true)
+                .modelForState().modelFile(converterInOn).addModel();
         simpleBlockItem(ModBlocks.REDSTONE_CONVERTER.get(), converterOff);
 
         // ── Four avancé ────────────────────────────────────────────────────

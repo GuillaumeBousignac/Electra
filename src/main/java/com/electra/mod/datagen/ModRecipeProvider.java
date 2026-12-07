@@ -261,14 +261,16 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy(getHasName(bareWire), has(bareWire))
                 .save(output);
 
+        // Le convertisseur donne un faible courant à partir de redstone : il exige de l'or rose pour qu'on ne
+        // puisse pas démarrer le mod avec lui (l'or rose passe par le four avancé, donc par le réseau d'énergie)
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, ModBlocks.REDSTONE_CONVERTER_ITEM.get())
                 .pattern("CRC")
-                .pattern("RWR")
+                .pattern("RGR")
                 .pattern("CRC")
                 .define('C', Tags.Items.INGOTS_COPPER)
                 .define('R', Tags.Items.DUSTS_REDSTONE)
-                .define('W', bareWire)
-                .unlockedBy(getHasName(bareWire), has(bareWire))
+                .define('G', ModTags.Items.INGOTS_ROSE_GOLD)
+                .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
                 .save(output);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ENERGY_METER.get())

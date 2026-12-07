@@ -73,6 +73,7 @@ public final class ElectraConfig {
     public static final ModConfigSpec.IntValue GATE_OVERHEAT_WINDOW_TICKS;
     public static final ModConfigSpec.IntValue GATE_OVERHEAT_COOLDOWN_TICKS;
     public static final ModConfigSpec.IntValue LAMP_CONSUMPTION;
+    public static final ModConfigSpec.IntValue CONVERTER_SIGNAL_RATE;
 
     // ── Wires ──────────────────────────────────────────────────────────────
     public static final ModConfigSpec.IntValue WIRE_CAPACITY;
@@ -251,7 +252,7 @@ public final class ElectraConfig {
                 .defineInRange("spinDownTicks", 100, 1, 12_000);
         builder.pop();
 
-        builder.comment("Logic gates (AND, OR, XOR, NOT, NAND, NOR, XNOR), SR Latch, Counter, Delay Timer, Energy Switch, Energy Clock and Electric Lamp.",
+        builder.comment("Logic gates (AND, OR, XOR, NOT, NAND, NOR, XNOR), SR Latch, Counter, Delay Timer, Energy Switch, Energy Clock, Electric Lamp and Redstone Converter.",
                         "An input counts as active while its cable holds energy or is being fed;",
                         "cables no longer fed by any source discharge quickly (see wires.dischargeTicks).")
                 .push("logic");
@@ -278,6 +279,10 @@ public final class ElectraConfig {
         LAMP_CONSUMPTION = builder
                 .comment("Energy used by a lit Electric Lamp (FE/tick). 0 = free.")
                 .defineInRange("lampConsumption", 1, 0, 20);
+        CONVERTER_SIGNAL_RATE = builder
+                .comment("Redstone Converter set to redstone -> energy: weak current it gives while it receives a redstone signal (FE/tick).",
+                         "Enough for logic gates to read a signal, not enough to run machines. This energy is created from nothing: keep it low.")
+                .defineInRange("redstoneConverterSignalRate", 2, 1, 100);
         builder.pop();
 
         builder.comment("Wires: energy is shared across each connected network.").push("wires");

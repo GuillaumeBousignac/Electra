@@ -99,6 +99,9 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.electra.energy_switch", "Right-click to let power flow from the back to the front");
         add("tooltip.electra.energy_clock", "Turns the power from the back on and off in a loop. Right-click: change the phase length");
         add("message.electra.clock_phase", "Clock: %1$s s on, then %1$s s off");
+        add("tooltip.electra.redstone_converter", "Energy \u2192 redstone: gives a redstone signal while a cable next to it is powered. Sneak + right-click: switch to redstone \u2192 energy, a very weak current while it receives a redstone signal");
+        add("message.electra.converter_to_redstone", "Converter: energy \u2192 redstone");
+        add("message.electra.converter_from_redstone", "Converter: redstone \u2192 energy (weak current)");
         add("tooltip.electra.iron_pipe", "Carries water, lava or any other fluid between pumps, reservoirs and machines. The fluid shows through the glass");
         add("tooltip.electra.fluid_pump", "Powered by FE: sucks up the first water or lava source within 6 blocks below it, 1000 mB per second");
         add("tooltip.electra.fluid_reservoir", "Stores fluids, level visible through the glass. Right-click with a bucket to fill or empty it. Adjacent reservoirs join into one big tank");

@@ -5,16 +5,16 @@
     "C": {
       "tag": "c:ingots/copper"
     },
+    "G": {
+      "tag": "c:ingots/rose_gold"
+    },
     "R": {
       "tag": "c:dusts/redstone"
-    },
-    "W": {
-      "item": "electra:bare_wire"
     }
   },
   "pattern": [
     "CRC",
-    "RWR",
+    "RGR",
     "CRC"
   ],
   "result": {
