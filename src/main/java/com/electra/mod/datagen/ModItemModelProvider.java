@@ -32,9 +32,10 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.RUSTED_RED_IRON_INGOT.get());
         basicItem(ModItems.GUIDE_BOOK.get());
 
-        // Texture provisoire : bâton vanilla, tenu comme un outil
-        withExistingParent("energy_meter", mcLoc("item/handheld"))
-                .texture("layer0", mcLoc("item/stick"));
+        // Outils tenus en main (textures provisoires dessinées par script, à remplacer par les vraies)
+        withExistingParent("rose_gold_wrench", mcLoc("item/handheld"))
+                .texture("layer0", modLoc("item/rose_gold_wrench"));
+        // La bobine a un modèle 3D écrit à la main : assets/electra/models/item/cable_spool.json
 
         for (DyeColor color : DyeColor.values()) {
             String name = color.getName() + "_insulated_wire";

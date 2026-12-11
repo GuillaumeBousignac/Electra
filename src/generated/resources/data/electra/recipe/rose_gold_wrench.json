@@ -6,19 +6,16 @@
       "tag": "c:ingots/copper"
     },
     "G": {
-      "tag": "c:glass_panes"
-    },
-    "R": {
-      "tag": "c:dusts/redstone"
+      "tag": "c:ingots/rose_gold"
     }
   },
   "pattern": [
+    "G G",
     " G ",
-    "CRC",
     " C "
   ],
   "result": {
     "count": 1,
-    "id": "electra:energy_meter"
+    "id": "electra:rose_gold_wrench"
   }
 }

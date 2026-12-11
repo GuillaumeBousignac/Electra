@@ -79,6 +79,7 @@ public final class ElectraConfig {
     public static final ModConfigSpec.IntValue WIRE_CAPACITY;
     public static final ModConfigSpec.IntValue WIRE_DISCHARGE_TICKS;
     public static final ModConfigSpec.DoubleValue BARE_WIRE_SHOCK_DAMAGE;
+    public static final ModConfigSpec.BooleanValue WIRE_HANDLING_SHOCK_ENABLED;
 
     // ── Fluids: pipes, pump, reservoir, sprinkler ──────────────────────────
     public static final ModConfigSpec.IntValue PIPE_CAPACITY;
@@ -299,6 +300,10 @@ public final class ElectraConfig {
         BARE_WIRE_SHOCK_DAMAGE = builder
                 .comment("Damage dealt by a powered bare wire to living entities inside it (2 = one heart). 0 disables it.")
                 .defineInRange("bareWireShockDamage", 4.0, 0.0, 100.0);
+        WIRE_HANDLING_SHOCK_ENABLED = builder
+                .comment("Breaking a bare wire on a powered network shocks the player (same damage as touching it).",
+                         "The Rose Gold Wrench in cutter mode, held in either hand, prevents it. false turns it off.")
+                .define("wireHandlingShock", true);
         builder.pop();
 
         builder.comment("Iron pipes: fluids (in mB, 1000 mB = one bucket) are shared across each connected network.",

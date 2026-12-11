@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_copper_ingot": {
+    "has_bare_wire": {
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/copper"
+            "items": "electra:bare_wire"
           }
         ]
       },
@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "electra:energy_meter"
+        "recipe": "electra:cable_spool"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
@@ -21,12 +21,12 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_copper_ingot"
+      "has_bare_wire"
     ]
   ],
   "rewards": {
     "recipes": [
-      "electra:energy_meter"
+      "electra:cable_spool"
     ]
   }
 }

@@ -2,6 +2,7 @@ package com.electra.mod.block;
 
 import com.electra.mod.blockentity.WireBlockEntity;
 import com.electra.mod.config.ElectraConfig;
+import com.electra.mod.item.RoseGoldWrenchItem;
 import com.electra.mod.setup.ModDamageTypes;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -11,6 +12,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -48,6 +50,28 @@ public class BareWireBlock extends WireBlock {
             if (living.hurt(ModDamageTypes.electrocution(level), damage) && level instanceof ServerLevel serverLevel) {
                 spawnShockEffects(serverLevel, pos, living);
             }
+        }
+    }
+
+    // ── Casser un câble nu sous tension blesse, sauf avec la pince coupante ──
+
+    /** Retirer à la main un câble nu dont le réseau contient de l'énergie électrocute le joueur. */
+    @Override
+    public @NotNull BlockState playerWillDestroy(@NotNull Level level, @NotNull BlockPos pos,
+                                                 @NotNull BlockState state, @NotNull Player player) {
+        if (level instanceof ServerLevel serverLevel
+                && level.getBlockEntity(pos) instanceof WireBlockEntity wire && wire.getNetworkEnergy() > 0) {
+            shockHandler(serverLevel, pos, player);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    /** Choc en cassant le câble : mêmes dégâts qu'un contact, évité par la clé en mode pince coupante. */
+    private static void shockHandler(ServerLevel level, BlockPos pos, Player player) {
+        if (!ElectraConfig.WIRE_HANDLING_SHOCK_ENABLED.get() || RoseGoldWrenchItem.isCutterActive(player)) return;
+        float damage = ElectraConfig.BARE_WIRE_SHOCK_DAMAGE.get().floatValue();
+        if (damage > 0 && player.hurt(ModDamageTypes.electrocution(level), damage)) {
+            spawnShockEffects(level, pos, player);
         }
     }
 

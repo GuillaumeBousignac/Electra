@@ -2,9 +2,10 @@ package com.electra.mod.setup;
 
 import com.electra.mod.Electra;
 import com.electra.mod.block.LampSymbol;
-import com.electra.mod.item.EnergyMeterItem;
+import com.electra.mod.item.CableSpoolItem;
 import com.electra.mod.item.GuideBookItem;
 import com.electra.mod.item.LampStickerItem;
+import com.electra.mod.item.RoseGoldWrenchItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -33,9 +34,15 @@ public class ModItems {
             ITEMS.register("rusted_red_iron_ingot",
                     () -> new Item(new Item.Properties()));
 
-    public static final DeferredItem<EnergyMeterItem> ENERGY_METER =
-            ITEMS.register("energy_meter",
-                    () -> new EnergyMeterItem(new Item.Properties().stacksTo(1)));
+    /** Clé en or rose : incassable, configure les composants, protège des chocs, lit le FE (menu radial). */
+    public static final DeferredItem<RoseGoldWrenchItem> ROSE_GOLD_WRENCH =
+            ITEMS.register("rose_gold_wrench",
+                    () -> new RoseGoldWrenchItem(new Item.Properties().stacksTo(1)));
+
+    /** Bobine de câble : pose les câbles de l'inventaire sans qu'on ait à les tenir (menu radial). */
+    public static final DeferredItem<CableSpoolItem> CABLE_SPOOL =
+            ITEMS.register("cable_spool",
+                    () -> new CableSpoolItem(new Item.Properties().stacksTo(1)));
 
     /** Livre-guide en jeu : explique tout ce qu'ajoute le mod. */
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK =

@@ -273,14 +273,24 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ENERGY_METER.get())
+        // Clé en or rose : trois lingots d'or rose pour la tête, un lingot de cuivre pour le manche
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.ROSE_GOLD_WRENCH.get())
+                .pattern("G G")
                 .pattern(" G ")
-                .pattern("CRC")
                 .pattern(" C ")
-                .define('G', Tags.Items.GLASS_PANES)
+                .define('G', ModTags.Items.INGOTS_ROSE_GOLD)
                 .define('C', Tags.Items.INGOTS_COPPER)
-                .define('R', Tags.Items.DUSTS_REDSTONE)
-                .unlockedBy("has_copper_ingot", has(Tags.Items.INGOTS_COPPER))
+                .unlockedBy("has_rose_gold_ingot", has(ModTags.Items.INGOTS_ROSE_GOLD))
+                .save(output);
+
+        // Bobine de câble : quatre planches (n'importe quel bois) autour d'un câble nu
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ModItems.CABLE_SPOOL.get())
+                .pattern(" P ")
+                .pattern("PWP")
+                .pattern(" P ")
+                .define('P', ItemTags.PLANKS)
+                .define('W', ModBlocks.BARE_WIRE_ITEM.get())
+                .unlockedBy("has_bare_wire", has(ModBlocks.BARE_WIRE_ITEM.get()))
                 .save(output);
 
         // Livre-guide : un livre et un lingot de cuivre

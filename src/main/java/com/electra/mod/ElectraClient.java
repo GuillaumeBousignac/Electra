@@ -6,6 +6,7 @@ import com.electra.mod.client.FluidPumpRenderer;
 import com.electra.mod.client.FluidReservoirRenderer;
 import com.electra.mod.client.IronPipeRenderer;
 import com.electra.mod.client.LightningCollectorRenderer;
+import com.electra.mod.client.RadialMenuClient;
 import com.electra.mod.client.RedstoneDynamoRenderer;
 import com.electra.mod.client.SilhouetteSpriteSource;
 import com.electra.mod.screen.AdvancedFurnaceScreen;
@@ -25,6 +26,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
 
@@ -44,6 +46,12 @@ public class ElectraClient {
         event.register(ModMenuTypes.CONCRETE_MIXER_MENU.get(), ConcreteMixerScreen::new);
         event.register(ModMenuTypes.OXIDATION_STATION_MENU.get(), OxidationStationScreen::new);
         event.register(ModMenuTypes.DYER_MENU.get(), DyerScreen::new);
+    }
+
+    /** Touche du menu radial (clé en or rose, bobine de câble). */
+    @SubscribeEvent
+    public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(RadialMenuClient.OPEN_MENU);
     }
 
     /** Lampe électrique : le verre (tintindex 0) prend la couleur de la teinture appliquée. */

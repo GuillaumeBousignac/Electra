@@ -183,13 +183,32 @@ public class ElectricLampBlock extends BaseEntityBlock {
         if (!(level.getBlockEntity(pos) instanceof ElectricLampBlockEntity lamp) || lamp.getSymbol().isNone()) {
             return InteractionResult.PASS;
         }
-        if (!level.isClientSide()) {
-            LampSymbol symbol = lamp.getSymbol().next();
-            lamp.setSymbol(symbol);
-            level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.8f, 1.0f);
-            player.displayClientMessage(Component.translatable("message.electra.lamp_symbol", symbol.displayName()), true);
-        }
+        cycleSymbol(lamp, level, pos, player);
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /**
+     * Clic de la clé en mode configuration : motif suivant (sans accroupissement).
+     * Une lampe sans autocollant le dit au joueur au lieu de ne rien faire.
+     */
+    public InteractionResult configureWithWrench(Level level, BlockPos pos, Player player) {
+        if (!(level.getBlockEntity(pos) instanceof ElectricLampBlockEntity lamp)) return InteractionResult.PASS;
+        if (lamp.getSymbol().isNone()) {
+            if (!level.isClientSide()) {
+                player.displayClientMessage(Component.translatable("message.electra.lamp_no_sticker"), true);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        cycleSymbol(lamp, level, pos, player);
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    private static void cycleSymbol(ElectricLampBlockEntity lamp, Level level, BlockPos pos, Player player) {
+        if (level.isClientSide()) return;
+        LampSymbol symbol = lamp.getSymbol().next();
+        lamp.setSymbol(symbol);
+        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 0.8f, 1.0f);
+        player.displayClientMessage(Component.translatable("message.electra.lamp_symbol", symbol.displayName()), true);
     }
 
     /** Lampe cassée (ou remplacée) : l'autocollant est rendu en plus de la lampe. */

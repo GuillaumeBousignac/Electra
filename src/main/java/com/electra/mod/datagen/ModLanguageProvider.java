@@ -59,7 +59,8 @@ public class ModLanguageProvider extends LanguageProvider {
         }
 
         // ── Objets ─────────────────────────────────────────────────────────
-        add(ModItems.ENERGY_METER.get(), "Energy Meter");
+        add(ModItems.ROSE_GOLD_WRENCH.get(), "Rose Gold Wrench");
+        add(ModItems.CABLE_SPOOL.get(), "Cable Spool");
         add(ModItems.GUIDE_BOOK.get(), "Electra Guide");
         add(ModItems.ROSE_GOLD_INGOT.get(), "Rose Gold Ingot");
         add(ModItems.ROSE_GOLD_NUGGET.get(), "Rose Gold Nugget");
@@ -81,9 +82,21 @@ public class ModLanguageProvider extends LanguageProvider {
         add("death.attack.electra.electrocution.player", "%1$s was electrocuted while fighting %2$s");
         add("gui.electra.energy", "%s / %s FE");
         add("gui.electra.water", "%s / %s mB");
-        add("message.electra.energy_meter", "⚡ %s : %s / %s FE (%s%%)");
+        add("message.electra.wrench_energy", "⚡ %s : %s / %s FE (%s%%)");
+        add("message.electra.mode_selected", "Mode: %s");
+        add("message.electra.spool_empty", "No %s in your inventory");
+        add("message.electra.lamp_no_sticker", "This lamp has no sticker to configure");
+        add("key.electra.radial_menu", "Open Mode Menu");
+        add("key.categories.electra", "Electra");
+        add("mode.electra.wrench.configure", "Configure");
+        add("mode.electra.wrench.cutter", "Insulated Cutter");
+        add("mode.electra.wrench.reader", "Energy Reader");
 
         // ── Infobulles ─────────────────────────────────────────────────────
+        add("tooltip.electra.rose_gold_wrench", "Never breaks. Hold the mode key to switch between configuring, cutting live wires safely and reading energy");
+        add("tooltip.electra.wrench_mode", "Mode: %s");
+        add("tooltip.electra.cable_spool", "Right-click a block to place the selected cable from your inventory. Hold the mode key to choose the cable");
+        add("tooltip.electra.spool_selected", "Cable: %s");
         add("tooltip.electra.and_gate", "Output powered when both side inputs are powered");
         add("tooltip.electra.or_gate", "Output powered when at least one side input is powered");
         add("tooltip.electra.not_gate", "Output powered from the back while the input (left side) is not powered");

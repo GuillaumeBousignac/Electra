@@ -161,31 +161,61 @@ public class LogicGateBlock extends BaseEntityBlock {
     protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState state, @NotNull Level level,
                                                         @NotNull BlockPos pos, @NotNull Player player,
                                                         @NotNull BlockHitResult hit) {
-        if (type == GateType.CLOCK || type == GateType.TIMER) {
-            if (!level.isClientSide()) {
-                int delay = state.getValue(DELAY) % 4 + 1;
-                level.setBlock(pos, state.setValue(DELAY, delay), Block.UPDATE_ALL);
-                level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.5f + 0.1f * delay);
-                int ticks = clockPhaseTicks(delay);
-                String seconds = ticks % 20 == 0 ? String.valueOf(ticks / 20) : String.valueOf(ticks / 20.0);
-                player.displayClientMessage(Component.translatable(
-                        type == GateType.CLOCK ? "message.electra.clock_phase" : "message.electra.timer_delay", seconds), true);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
-        if (type == GateType.COUNTER) {
-            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof LogicGateBlockEntity gate) {
-                int target = gate.cycleCounterTarget();
-                level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.6f);
-                player.displayClientMessage(Component.translatable("message.electra.counter_target", target), true);
-            }
-            return InteractionResult.sidedSuccess(level.isClientSide());
-        }
+        if (cycleSetting(state, level, pos, player)) return InteractionResult.sidedSuccess(level.isClientSide());
         if (type != GateType.SWITCH) return InteractionResult.PASS;
         if (!level.isClientSide()) {
             boolean on = !state.getValue(ON);
             level.setBlock(pos, state.setValue(ON, on), Block.UPDATE_ALL);
             level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.3f, on ? 0.6f : 0.5f);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** Vrai pour les composants qui ont un réglage : horloge et temporisateur (délai), compteur (seuil). */
+    public boolean hasSetting() {
+        return type == GateType.CLOCK || type == GateType.TIMER || type == GateType.COUNTER;
+    }
+
+    /**
+     * Passe au réglage suivant (clic droit à main nue, ou clé en mode configuration).
+     * Renvoie faux, sans rien faire, si ce composant n'a pas de réglage. Les effets n'ont lieu que côté serveur.
+     */
+    public boolean cycleSetting(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!hasSetting()) return false;
+        if (level.isClientSide()) return true;
+        if (type == GateType.COUNTER) {
+            if (level.getBlockEntity(pos) instanceof LogicGateBlockEntity gate) {
+                int target = gate.cycleCounterTarget();
+                level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.6f);
+                player.displayClientMessage(Component.translatable("message.electra.counter_target", target), true);
+            }
+            return true;
+        }
+        int delay = state.getValue(DELAY) % 4 + 1;
+        level.setBlock(pos, state.setValue(DELAY, delay), Block.UPDATE_ALL);
+        level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.5f + 0.1f * delay);
+        int ticks = clockPhaseTicks(delay);
+        String seconds = ticks % 20 == 0 ? String.valueOf(ticks / 20) : String.valueOf(ticks / 20.0);
+        player.displayClientMessage(Component.translatable(
+                type == GateType.CLOCK ? "message.electra.clock_phase" : "message.electra.timer_delay", seconds), true);
+        return true;
+    }
+
+    /**
+     * Clic de la clé en mode configuration : règle le composant s'il a un réglage, sinon le tourne d'un quart
+     * de tour. Accroupi, la clé tourne toujours le composant. L'interrupteur, lui, garde son clic habituel
+     * (réponse PASS) : on le tourne en s'accroupissant.
+     */
+    public InteractionResult configureWithWrench(BlockState state, Level level, BlockPos pos, Player player) {
+        if (!player.isShiftKeyDown()) {
+            if (type == GateType.SWITCH) return InteractionResult.PASS;
+            if (cycleSetting(state, level, pos, player)) return InteractionResult.sidedSuccess(level.isClientSide());
+        }
+        if (!level.isClientSide()) {
+            level.setBlock(pos, state.setValue(FACING, state.getValue(FACING).getClockWise()), Block.UPDATE_ALL);
+            // Les faces raccordables ont changé : les câbles voisins doivent relire la capacité FE
+            level.invalidateCapabilities(pos);
+            level.playSound(null, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 0.4f, 0.8f);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

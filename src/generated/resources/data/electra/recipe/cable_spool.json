@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "W": {
+      "item": "electra:bare_wire"
+    }
+  },
+  "pattern": [
+    " P ",
+    "PWP",
+    " P "
+  ],
+  "result": {
+    "count": 1,
+    "id": "electra:cable_spool"
+  }
+}

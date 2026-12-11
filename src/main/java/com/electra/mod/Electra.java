@@ -2,6 +2,7 @@ package com.electra.mod;
 
 import com.electra.mod.event.ServerTickEvents;
 import com.electra.mod.item.ModCreativeModeTabs;
+import com.electra.mod.network.ModNetwork;
 import com.electra.mod.setup.*;
 import com.mojang.logging.LogUtils;
 import com.electra.mod.config.ElectraConfig;
@@ -33,6 +34,9 @@ public class Electra {
 
         // Capacités FE / inventaire : compatibilité avec les autres mods
         modEventBus.addListener(ModCapabilities::register);
+
+        // Paquets réseau : choix du mode d'un objet dans le menu radial
+        modEventBus.addListener(ModNetwork::register);
 
         NeoForge.EVENT_BUS.register(new ServerTickEvents());
     }
