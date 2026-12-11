@@ -42,6 +42,7 @@ public class ModCreativeModeTabs {
                         ModBlocks.INSULATED_WIRES.values().forEach(wire -> output.accept(wire.get()));
                         output.accept(ModBlocks.ROSE_GOLD_BLOCK.get());
                         output.accept(ModBlocks.RED_IRON_BLOCK.get());
+                        output.accept(ModBlocks.ROSERITHE_BLOCK.get());
                         output.accept(ModBlocks.RUSTED_RED_IRON_BLOCK.get());
                     }).build());
 
@@ -53,6 +54,7 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.ROSE_GOLD_INGOT.get());
                         output.accept(ModItems.ROSE_GOLD_NUGGET.get());
                         output.accept(ModItems.RED_IRON_INGOT.get());
+                        output.accept(ModItems.ROSERITHE_INGOT.get());
                         output.accept(ModItems.RUSTED_RED_IRON_INGOT.get());
                         output.accept(ModItems.GUIDE_BOOK.get());
                         output.accept(ModItems.ROSE_GOLD_WRENCH.get());

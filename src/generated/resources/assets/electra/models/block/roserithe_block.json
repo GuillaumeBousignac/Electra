@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "electra:block/roserithe_block_bottom",
+    "east": "electra:block/roserithe_block_east",
+    "north": "electra:block/roserithe_block_north",
+    "particle": "electra:block/roserithe_block_north",
+    "south": "electra:block/roserithe_block_south",
+    "up": "electra:block/roserithe_block_top",
+    "west": "electra:block/roserithe_block_west"
+  }
+}

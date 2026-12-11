@@ -29,6 +29,7 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.NUMBER_STICKER.get());
         basicItem(ModItems.MOB_STICKER.get());
         basicItem(ModItems.RED_IRON_INGOT.get());
+        basicItem(ModItems.ROSERITHE_INGOT.get());
         basicItem(ModItems.RUSTED_RED_IRON_INGOT.get());
         basicItem(ModItems.GUIDE_BOOK.get());
 

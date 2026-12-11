@@ -22,6 +22,7 @@ import com.electra.mod.block.RedstoneDynamoBlock;
 import com.electra.mod.block.SprinklerBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -100,6 +101,17 @@ public class ModBlocks {
                             .requiresCorrectToolForDrops());
     public static final DeferredItem<BlockItem> RED_IRON_BLOCK_ITEM =
             ITEMS.registerSimpleBlockItem("red_iron_block", RED_IRON_BLOCK);
+
+    /** Bloc de Roserithe : dureté proche du netherite, six faces aux veines différentes. */
+    public static final DeferredBlock<Block> ROSERITHE_BLOCK =
+            BLOCKS.registerSimpleBlock("roserithe_block",
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.COLOR_GRAY)
+                            .strength(30.0f, 1200.0f)
+                            .sound(SoundType.NETHERITE_BLOCK)
+                            .requiresCorrectToolForDrops());
+    public static final DeferredItem<BlockItem> ROSERITHE_BLOCK_ITEM =
+            ITEMS.registerSimpleBlockItem("roserithe_block", ROSERITHE_BLOCK, new Item.Properties().fireResistant());
 
     /** Fer rouge oxydé : un seul stade, pensé pour l'usure future de la Redstone Dynamo. */
     public static final DeferredBlock<Block> RUSTED_RED_IRON_BLOCK =

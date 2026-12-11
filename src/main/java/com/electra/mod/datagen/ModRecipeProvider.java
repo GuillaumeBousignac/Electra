@@ -353,6 +353,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 ModBlocks.ROSE_GOLD_BLOCK_ITEM.get(), "rose_gold_ingot_from_block");
         storageBlock(output, ModItems.RED_IRON_INGOT.get(), ModTags.Items.INGOTS_RED_IRON,
                 ModBlocks.RED_IRON_BLOCK_ITEM.get(), "red_iron_ingot_from_block");
+        storageBlock(output, ModItems.ROSERITHE_INGOT.get(), ModTags.Items.INGOTS_ROSERITHE,
+                ModBlocks.ROSERITHE_BLOCK_ITEM.get(), "roserithe_ingot_from_block");
 
         // ── Pépites (9 pépites ⇄ 1 lingot) ─────────────────────────────────
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ROSE_GOLD_NUGGET.get(), 9)
@@ -377,6 +379,11 @@ public class ModRecipeProvider extends RecipeProvider {
         alloying(output, "netherite_ingot",
                 Ingredient.of(Tags.Items.INGOTS_GOLD), Ingredient.of(Items.NETHERITE_SCRAP),
                 Items.NETHERITE_INGOT, 200);
+
+        // Roserithe : 1 netherite + 1 or rose → 1 lingot (coût volontairement élevé)
+        alloying(output, "roserithe_ingot",
+                Ingredient.of(Tags.Items.INGOTS_NETHERITE), Ingredient.of(ModTags.Items.INGOTS_ROSE_GOLD),
+                ModItems.ROSERITHE_INGOT.get(), 300);
 
         // ── Malaxage (bétonnière) ──────────────────────────────────────────
         mixing(output, "white_concrete", Items.WHITE_CONCRETE_POWDER, 1, 250, Items.WHITE_CONCRETE, 60);

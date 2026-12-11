@@ -27,6 +27,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModBlocks.REDSTONE_CONVERTER.get(), "Redstone Converter");
         add(ModBlocks.ROSE_GOLD_BLOCK.get(), "Rose Gold Block");
         add(ModBlocks.RED_IRON_BLOCK.get(), "Red Iron Block");
+        add(ModBlocks.ROSERITHE_BLOCK.get(), "Roserithe Block");
         add(ModBlocks.ADVANCED_FURNACE.get(), "Advanced Furnace");
         add(ModBlocks.GRINDER.get(), "Grinder");
         add(ModBlocks.FREEZER.get(), "Freezer");
@@ -71,6 +72,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModItems.NUMBER_STICKER.get(), "Number Sticker");
         add(ModItems.MOB_STICKER.get(), "Mob Sticker");
         add(ModItems.RED_IRON_INGOT.get(), "Red Iron Ingot");
+        add(ModItems.ROSERITHE_INGOT.get(), "Roserithe Ingot");
         add(ModItems.RUSTED_RED_IRON_INGOT.get(), "Rusted Red Iron Ingot");
 
         // ── Onglets créatifs ───────────────────────────────────────────────

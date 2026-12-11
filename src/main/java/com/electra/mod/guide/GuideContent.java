@@ -93,7 +93,7 @@ public final class GuideContent {
                     text("A network that is no longer fed empties itself in about one second. Wires are not batteries, so keep a source connected. The Lightning Collector is the exception: it stores its energy and gives it on demand."))),
             new Chapter("machines", "Machines", List.of(
                     heading("Advanced Furnace"),
-                    text("Smelts like a furnace, and also alloys two ingredients together. Rose Gold comes from a copper ingot and a gold ingot. Red Iron comes from iron and redstone."),
+                    text("Smelts like a furnace, and also alloys two ingredients together. Rose Gold comes from a copper ingot and a gold ingot. Red Iron comes from iron and redstone. Roserithe comes from a netherite ingot and a rose gold ingot: it is expensive on purpose."),
                     recipe("Advanced Furnace", "electra:advanced_furnace",
                     "minecraft:copper_ingot", "minecraft:copper_ingot", "minecraft:copper_ingot", "minecraft:copper_ingot", "minecraft:furnace", "minecraft:copper_ingot", "minecraft:copper_ingot", "electra:bare_wire", "minecraft:copper_ingot"),
                     heading("Grinder"),

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "electra:block/roserithe_block"
+    }
+  }
+}

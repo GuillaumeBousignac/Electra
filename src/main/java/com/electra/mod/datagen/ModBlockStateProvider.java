@@ -44,6 +44,12 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // ── Blocs de stockage ──────────────────────────────────────────────
         simpleBlockWithItem(ModBlocks.ROSE_GOLD_BLOCK.get(), cubeAll(ModBlocks.ROSE_GOLD_BLOCK.get()));
         simpleBlockWithItem(ModBlocks.RED_IRON_BLOCK.get(), cubeAll(ModBlocks.RED_IRON_BLOCK.get()));
+        // Roserithe : une texture différente par face (veines distinctes), orientation fixe
+        simpleBlockWithItem(ModBlocks.ROSERITHE_BLOCK.get(), models().cube("roserithe_block",
+                        modLoc("block/roserithe_block_bottom"), modLoc("block/roserithe_block_top"),
+                        modLoc("block/roserithe_block_north"), modLoc("block/roserithe_block_south"),
+                        modLoc("block/roserithe_block_east"), modLoc("block/roserithe_block_west"))
+                .texture("particle", modLoc("block/roserithe_block_north")));
 
         // ── Lightning Collector : modèle Blockbench, même modèle chargé ou non
         //    (le cube d'énergie est dessiné par LightningCollectorRenderer)

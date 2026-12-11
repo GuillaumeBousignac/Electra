@@ -1,0 +1,14 @@
+{
+  "type": "electra:alloying",
+  "energy_cost": 300,
+  "input1": {
+    "tag": "c:ingots/netherite"
+  },
+  "input2": {
+    "tag": "c:ingots/rose_gold"
+  },
+  "result": {
+    "count": 1,
+    "id": "electra:roserithe_ingot"
+  }
+}

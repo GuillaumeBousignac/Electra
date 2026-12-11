@@ -32,6 +32,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.REDSTONE_CONVERTER.get(),
                 ModBlocks.ROSE_GOLD_BLOCK.get(),
                 ModBlocks.RED_IRON_BLOCK.get(),
+                ModBlocks.ROSERITHE_BLOCK.get(),
                 ModBlocks.RUSTED_RED_IRON_BLOCK.get(),
                 ModBlocks.OXIDATION_STATION.get(),
                 ModBlocks.DYER.get(),
@@ -43,13 +44,16 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 ModBlocks.SPRINKLER.get());
         ModBlocks.LOGIC_GATES.values().forEach(gate -> tag(BlockTags.MINEABLE_WITH_PICKAXE).add(gate.get()));
 
+        tag(BlockTags.NEEDS_DIAMOND_TOOL).add(ModBlocks.ROSERITHE_BLOCK.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(ModBlocks.RED_IRON_BLOCK.get(), ModBlocks.RUSTED_RED_IRON_BLOCK.get());
 
         // Blocs de stockage (compatibilité avec les autres mods)
         tag(ModTags.Blocks.STORAGE_BLOCKS_ROSE_GOLD).add(ModBlocks.ROSE_GOLD_BLOCK.get());
         tag(ModTags.Blocks.STORAGE_BLOCKS_RED_IRON).add(ModBlocks.RED_IRON_BLOCK.get());
+        tag(ModTags.Blocks.STORAGE_BLOCKS_ROSERITHE).add(ModBlocks.ROSERITHE_BLOCK.get());
         tag(Tags.Blocks.STORAGE_BLOCKS)
                 .addTag(ModTags.Blocks.STORAGE_BLOCKS_ROSE_GOLD)
-                .addTag(ModTags.Blocks.STORAGE_BLOCKS_RED_IRON);
+                .addTag(ModTags.Blocks.STORAGE_BLOCKS_RED_IRON)
+                .addTag(ModTags.Blocks.STORAGE_BLOCKS_ROSERITHE);
     }
 }

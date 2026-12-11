@@ -25,9 +25,11 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         // Lingots
         tag(ModTags.Items.INGOTS_ROSE_GOLD).add(ModItems.ROSE_GOLD_INGOT.get());
         tag(ModTags.Items.INGOTS_RED_IRON).add(ModItems.RED_IRON_INGOT.get());
+        tag(ModTags.Items.INGOTS_ROSERITHE).add(ModItems.ROSERITHE_INGOT.get());
         tag(Tags.Items.INGOTS)
                 .addTag(ModTags.Items.INGOTS_ROSE_GOLD)
-                .addTag(ModTags.Items.INGOTS_RED_IRON);
+                .addTag(ModTags.Items.INGOTS_RED_IRON)
+                .addTag(ModTags.Items.INGOTS_ROSERITHE);
 
         // Pépites
         tag(ModTags.Items.NUGGETS_ROSE_GOLD).add(ModItems.ROSE_GOLD_NUGGET.get());
@@ -36,8 +38,10 @@ public class ModItemTagsProvider extends ItemTagsProvider {
         // Blocs de stockage : recopiés depuis les étiquettes de blocs
         copy(ModTags.Blocks.STORAGE_BLOCKS_ROSE_GOLD, ModTags.Items.STORAGE_BLOCKS_ROSE_GOLD);
         copy(ModTags.Blocks.STORAGE_BLOCKS_RED_IRON, ModTags.Items.STORAGE_BLOCKS_RED_IRON);
+        copy(ModTags.Blocks.STORAGE_BLOCKS_ROSERITHE, ModTags.Items.STORAGE_BLOCKS_ROSERITHE);
         tag(Tags.Items.STORAGE_BLOCKS)
                 .addTag(ModTags.Items.STORAGE_BLOCKS_ROSE_GOLD)
-                .addTag(ModTags.Items.STORAGE_BLOCKS_RED_IRON);
+                .addTag(ModTags.Items.STORAGE_BLOCKS_RED_IRON)
+                .addTag(ModTags.Items.STORAGE_BLOCKS_ROSERITHE);
     }
 }

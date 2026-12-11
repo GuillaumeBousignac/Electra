@@ -29,6 +29,11 @@ public class ModItems {
             ITEMS.register("red_iron_ingot",
                     () -> new Item(new Item.Properties()));
 
+    /** Alliage netherite + or rose (four avancé) : résiste à la chaleur, base de l'armure et du Netherstar Reactor. */
+    public static final DeferredItem<Item> ROSERITHE_INGOT =
+            ITEMS.register("roserithe_ingot",
+                    () -> new Item(new Item.Properties().fireResistant()));
+
     /** Lingot de fer rouge oxydé (station d'oxydation). */
     public static final DeferredItem<Item> RUSTED_RED_IRON_INGOT =
             ITEMS.register("rusted_red_iron_ingot",
