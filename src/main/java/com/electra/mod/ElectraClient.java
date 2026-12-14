@@ -1,6 +1,7 @@
 package com.electra.mod;
 
 import com.electra.mod.block.ElectricLampBlock;
+import com.electra.mod.client.ArmorEnergyHud;
 import com.electra.mod.client.ElectraArmorModels;
 import com.electra.mod.client.ElectricLampRenderer;
 import com.electra.mod.client.FluidPumpRenderer;
@@ -27,6 +28,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
@@ -44,6 +46,12 @@ import com.electra.mod.setup.ModItems;
 public class ElectraClient {
 
     public ElectraClient() {}
+
+    /** HUD d'énergie de l'armure, au milieu du bord gauche de l'écran. */
+    @SubscribeEvent
+    public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(ArmorEnergyHud.ID, ArmorEnergyHud::render);
+    }
 
     @SubscribeEvent
     public static void onRegisterScreens(RegisterMenuScreensEvent event) {

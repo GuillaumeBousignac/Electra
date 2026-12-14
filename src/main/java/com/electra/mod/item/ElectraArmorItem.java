@@ -23,6 +23,7 @@ import java.util.Locale;
  * Pièce de l'armure Electra : défense de niveau diamant, résistance au feu et à la lave
  * (voir {@code ArmorEvents}), et 250 000 FE de stockage par pièce, soit 1 M de FE pour l'armure entière.
  * La défense ne dépend pas de l'énergie : seuls les modules en consommeront.
+ * L'armure est incassable (aucune durabilité) ; la barre sous l'icône indique l'énergie.
  */
 public class ElectraArmorItem extends ArmorItem {
 
@@ -31,7 +32,7 @@ public class ElectraArmorItem extends ArmorItem {
 
     public ElectraArmorItem(Type type) {
         super(ModArmorMaterials.ELECTRA, type, new Item.Properties()
-                .durability(type.getDurability(ModArmorMaterials.DURABILITY_MULTIPLIER))
+                .stacksTo(1) // pas de durabilité : armure incassable, seule l'énergie est affichée
                 .rarity(Rarity.RARE)
                 .fireResistant());
     }
@@ -57,6 +58,34 @@ public class ElectraArmorItem extends ArmorItem {
             default -> "boots";
         };
         return ResourceLocation.fromNamespaceAndPath(Electra.MODID, "textures/models/armor/electra_" + piece + ".png");
+    }
+
+    /** Bleu ciel très clair de la barre d'énergie sur l'icône. */
+    private static final int BAR_COLOR = 0x80D0FF;
+
+    private static int energyOf(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.ENERGY.get(), 0);
+    }
+
+    /**
+     * Barre bleu ciel sous l'icône, comme la barre de durabilité : elle reflète la charge en FE
+     * et reste affichée même vide (fond sombre sans remplissage).
+     */
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        int energy = energyOf(stack);
+        if (energy <= 0) return 0;
+        return Math.min(13, Math.max(1, Math.round(13.0F * energy / ENERGY_CAPACITY)));
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return BAR_COLOR;
     }
 
     @Override
