@@ -1,8 +1,6 @@
 <p align="center">
-  <img src="src/main/resources/electra_logo.png" alt="Electra logo" width="200">
+  <img src="src/main/resources/electra_banner.png" alt="Electra: Catch Lightning" width="600">
 </p>
-
-<h1 align="center">Electra</h1>
 
 <p align="center">
   <b>Physical, industrial and modular electricity — deeply integrated into Minecraft.</b>
@@ -12,7 +10,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/Loader-NeoForge-E36D2C" alt="NeoForge">
   <img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21">
-  <img src="https://img.shields.io/badge/Status-Beta%200.2.0-3A8DDE" alt="Beta 0.2.0">
+  <img src="https://img.shields.io/badge/Status-Beta%200.4.0-3A8DDE" alt="Beta 0.4.0">
   <a href="https://discord.gg/buQYNmuEkR"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 

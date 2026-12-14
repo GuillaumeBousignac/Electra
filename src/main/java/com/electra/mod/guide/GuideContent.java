@@ -51,6 +51,7 @@ public final class GuideContent {
 
     public static final List<Chapter> CHAPTERS = List.of(
             new Chapter("welcome", "Welcome", List.of(
+                    image("Catch lightning and power your world.", "electra_banner.png"),
                     text("Electra adds physical electricity to Minecraft. Power travels through wires you can see, machines are plugged in by you, and nothing hides in an invisible network."),
                     text("This book explains everything the mod adds. Pick a chapter in the list on the left, then turn pages with the arrow buttons, the arrow keys or the mouse wheel."),
                     heading("Your first steps"),
