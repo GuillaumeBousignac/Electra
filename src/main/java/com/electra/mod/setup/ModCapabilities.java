@@ -1,5 +1,7 @@
 package com.electra.mod.setup;
 
+import com.electra.mod.item.ArmorEnergyStorage;
+import com.electra.mod.item.ElectraArmorItem;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
@@ -14,6 +16,12 @@ public final class ModCapabilities {
     private ModCapabilities() {}
 
     public static void register(RegisterCapabilitiesEvent event) {
+        // Armure Electra : 250 000 FE par pièce, chargeable par les autres mods
+        event.registerItem(Capabilities.EnergyStorage.ITEM,
+                (stack, context) -> new ArmorEnergyStorage(stack, ElectraArmorItem.ENERGY_CAPACITY),
+                ModItems.ELECTRA_HELMET.get(), ModItems.ELECTRA_CHESTPLATE.get(),
+                ModItems.ELECTRA_LEGGINGS.get(), ModItems.ELECTRA_BOOTS.get());
+
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.WIRE_BE.get(), (be, side) -> be.getExternalStorage());
 

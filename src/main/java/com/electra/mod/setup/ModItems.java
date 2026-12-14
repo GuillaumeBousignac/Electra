@@ -3,9 +3,11 @@ package com.electra.mod.setup;
 import com.electra.mod.Electra;
 import com.electra.mod.block.LampSymbol;
 import com.electra.mod.item.CableSpoolItem;
+import com.electra.mod.item.ElectraArmorItem;
 import com.electra.mod.item.GuideBookItem;
 import com.electra.mod.item.LampStickerItem;
 import com.electra.mod.item.RoseGoldWrenchItem;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -34,6 +36,16 @@ public class ModItems {
             ITEMS.register("roserithe_ingot",
                     () -> new Item(new Item.Properties().fireResistant()));
 
+    /** Composant d'armure : deux lingots de Roserithe pressés en plaque. */
+    public static final DeferredItem<Item> ROSERITHE_PLATE =
+            ITEMS.register("roserithe_plate",
+                    () -> new Item(new Item.Properties().fireResistant()));
+
+    /** Composant d'armure : treillis de cuivre tissé, relie l'armure à ses modules. */
+    public static final DeferredItem<Item> CONDUCTIVE_MESH =
+            ITEMS.register("conductive_mesh",
+                    () -> new Item(new Item.Properties()));
+
     /** Lingot de fer rouge oxydé (station d'oxydation). */
     public static final DeferredItem<Item> RUSTED_RED_IRON_INGOT =
             ITEMS.register("rusted_red_iron_ingot",
@@ -48,6 +60,19 @@ public class ModItems {
     public static final DeferredItem<CableSpoolItem> CABLE_SPOOL =
             ITEMS.register("cable_spool",
                     () -> new CableSpoolItem(new Item.Properties().stacksTo(1)));
+
+    // ── Armure Electra : défense niveau diamant, résistance au feu, 250 000 FE par pièce ──
+    public static final DeferredItem<ElectraArmorItem> ELECTRA_HELMET =
+            ITEMS.register("electra_helmet", () -> new ElectraArmorItem(ArmorItem.Type.HELMET));
+
+    public static final DeferredItem<ElectraArmorItem> ELECTRA_CHESTPLATE =
+            ITEMS.register("electra_chestplate", () -> new ElectraArmorItem(ArmorItem.Type.CHESTPLATE));
+
+    public static final DeferredItem<ElectraArmorItem> ELECTRA_LEGGINGS =
+            ITEMS.register("electra_leggings", () -> new ElectraArmorItem(ArmorItem.Type.LEGGINGS));
+
+    public static final DeferredItem<ElectraArmorItem> ELECTRA_BOOTS =
+            ITEMS.register("electra_boots", () -> new ElectraArmorItem(ArmorItem.Type.BOOTS));
 
     /** Livre-guide en jeu : explique tout ce qu'ajoute le mod. */
     public static final DeferredItem<GuideBookItem> GUIDE_BOOK =

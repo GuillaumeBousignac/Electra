@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "item": "electra:roserithe_plate"
+    },
+    "T": {
+      "item": "electra:conductive_mesh"
+    }
+  },
+  "pattern": [
+    "TPT",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "electra:electra_helmet"
+  }
+}

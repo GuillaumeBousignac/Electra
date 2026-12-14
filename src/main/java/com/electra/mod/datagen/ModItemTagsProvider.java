@@ -6,6 +6,10 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
@@ -43,5 +47,23 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                 .addTag(ModTags.Items.STORAGE_BLOCKS_ROSE_GOLD)
                 .addTag(ModTags.Items.STORAGE_BLOCKS_RED_IRON)
                 .addTag(ModTags.Items.STORAGE_BLOCKS_ROSERITHE);
+
+        // Armure Electra : étiquettes d'emplacement et d'enchantement (nécessaires pour enchanter les pièces)
+        tag(ItemTags.HEAD_ARMOR).add(ModItems.ELECTRA_HELMET.get());
+        tag(ItemTags.CHEST_ARMOR).add(ModItems.ELECTRA_CHESTPLATE.get());
+        tag(ItemTags.LEG_ARMOR).add(ModItems.ELECTRA_LEGGINGS.get());
+        tag(ItemTags.FOOT_ARMOR).add(ModItems.ELECTRA_BOOTS.get());
+        tag(vanillaTag("enchantable/head_armor")).add(ModItems.ELECTRA_HELMET.get());
+        tag(vanillaTag("enchantable/chest_armor")).add(ModItems.ELECTRA_CHESTPLATE.get());
+        tag(vanillaTag("enchantable/leg_armor")).add(ModItems.ELECTRA_LEGGINGS.get());
+        tag(vanillaTag("enchantable/foot_armor")).add(ModItems.ELECTRA_BOOTS.get());
+        tag(vanillaTag("enchantable/armor")).add(ModItems.ELECTRA_HELMET.get(), ModItems.ELECTRA_CHESTPLATE.get(),
+                ModItems.ELECTRA_LEGGINGS.get(), ModItems.ELECTRA_BOOTS.get());
+        tag(vanillaTag("enchantable/durability")).add(ModItems.ELECTRA_HELMET.get(), ModItems.ELECTRA_CHESTPLATE.get(),
+                ModItems.ELECTRA_LEGGINGS.get(), ModItems.ELECTRA_BOOTS.get());
+    }
+
+    private static TagKey<Item> vanillaTag(String path) {
+        return TagKey.create(net.minecraft.core.registries.Registries.ITEM, ResourceLocation.withDefaultNamespace(path));
     }
 }

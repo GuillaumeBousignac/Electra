@@ -1,6 +1,7 @@
 package com.electra.mod;
 
 import com.electra.mod.block.ElectricLampBlock;
+import com.electra.mod.client.ElectraArmorModels;
 import com.electra.mod.client.ElectricLampRenderer;
 import com.electra.mod.client.FluidPumpRenderer;
 import com.electra.mod.client.FluidReservoirRenderer;
@@ -29,6 +30,13 @@ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import com.electra.mod.setup.ModItems;
 
 // Cette classe n'est jamais chargée sur un serveur dédié.
 @Mod(value = Electra.MODID, dist = Dist.CLIENT)
@@ -84,5 +92,32 @@ public class ElectraClient {
         event.registerBlockEntityRenderer(ModBlockEntities.IRON_PIPE_BE.get(), IronPipeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_RESERVOIR_BE.get(), FluidReservoirRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.FLUID_PUMP_BE.get(), FluidPumpRenderer::new);
+    }
+
+    /** Armure Electra : une définition de modèle 3D par pièce (volumes ajoutés au corps). */
+    @SubscribeEvent
+    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        ElectraArmorModels.clearCache();
+        event.registerLayerDefinition(ElectraArmorModels.HELMET, ElectraArmorModels::createHelmetLayer);
+        event.registerLayerDefinition(ElectraArmorModels.CHESTPLATE, ElectraArmorModels::createChestLayer);
+        event.registerLayerDefinition(ElectraArmorModels.LEGGINGS, ElectraArmorModels::createLeggingsLayer);
+        event.registerLayerDefinition(ElectraArmorModels.BOOTS, ElectraArmorModels::createBootsLayer);
+    }
+
+    /** Remplace le modèle d'armure de Minecraft par celui d'Electra, pièce par pièce. */
+    @SubscribeEvent
+    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        event.registerItem(armorExtension(), ModItems.ELECTRA_HELMET.get(), ModItems.ELECTRA_CHESTPLATE.get(),
+                ModItems.ELECTRA_LEGGINGS.get(), ModItems.ELECTRA_BOOTS.get());
+    }
+
+    private static IClientItemExtensions armorExtension() {
+        return new IClientItemExtensions() {
+            @Override
+            public HumanoidModel<?> getHumanoidArmorModel(LivingEntity living, ItemStack stack,
+                                                          EquipmentSlot slot, HumanoidModel<?> original) {
+                return ElectraArmorModels.model(slot);
+            }
+        };
     }
 }

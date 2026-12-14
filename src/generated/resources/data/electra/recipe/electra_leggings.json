@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "I": {
+      "item": "electra:red_iron_block"
+    },
+    "P": {
+      "item": "electra:roserithe_plate"
+    },
+    "T": {
+      "item": "electra:conductive_mesh"
+    }
+  },
+  "pattern": [
+    "PIP",
+    "T T",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "electra:electra_leggings"
+  }
+}

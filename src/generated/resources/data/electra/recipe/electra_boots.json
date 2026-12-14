@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "P": {
+      "item": "electra:roserithe_plate"
+    }
+  },
+  "pattern": [
+    "P P",
+    "C C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "electra:electra_boots"
+  }
+}

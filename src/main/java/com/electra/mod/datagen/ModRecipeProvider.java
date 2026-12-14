@@ -293,6 +293,23 @@ public class ModRecipeProvider extends RecipeProvider {
                 .unlockedBy("has_bare_wire", has(ModBlocks.BARE_WIRE_ITEM.get()))
                 .save(output);
 
+        // Composants d'armure (établi)
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.ROSERITHE_PLATE.get())
+                .requires(Ingredient.of(ModTags.Items.INGOTS_ROSERITHE), 2)
+                .unlockedBy("has_roserithe_ingot", has(ModTags.Items.INGOTS_ROSERITHE))
+                .save(output);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.CONDUCTIVE_MESH.get(), 2)
+                .requires(ModBlocks.BARE_WIRE_ITEM.get(), 2)
+                .requires(ModTags.Items.INGOTS_ROSE_GOLD)
+                .unlockedBy("has_bare_wire", has(ModBlocks.BARE_WIRE_ITEM.get()))
+                .save(output);
+
+        // ── Armure Electra : plaques de roserithe, treillis, cuivre et blocs de fer rouge ──
+        armor(output, ModItems.ELECTRA_HELMET.get(), "TPT", "C C");
+        armorWithRedIron(output, ModItems.ELECTRA_CHESTPLATE.get(), "P P", "TIT", "CTC");
+        armorWithRedIron(output, ModItems.ELECTRA_LEGGINGS.get(), "PIP", "T T", "C C");
+        armor(output, ModItems.ELECTRA_BOOTS.get(), "P P", "C C");
+
         // Livre-guide : un livre et un lingot de cuivre
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.GUIDE_BOOK.get())
                 .requires(Items.BOOK)
@@ -652,5 +669,26 @@ public class ModRecipeProvider extends RecipeProvider {
                     new DyeingRecipe(input, Ingredient.of(DyeItem.byColor(color)), 100, new ItemStack(result), 40, keepComponents),
                     null);
         }
+    }
+
+    /**
+     * Pièce d'armure : P = plaque de roserithe, T = treillis conducteur, C = lingot de cuivre,
+     * I = bloc de fer rouge. Seuls les symboles utilisés dans la forme sont déclarés
+     * (Minecraft refuse un symbole défini mais absent de la forme).
+     */
+    private void armor(RecipeOutput output, Item result, String... rows) {
+        armorWithRedIron(output, result, rows);
+    }
+
+    private void armorWithRedIron(RecipeOutput output, Item result, String... rows) {
+        String all = String.join("", rows);
+        ShapedRecipeBuilder builder = ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, result);
+        for (String row : rows) builder.pattern(row);
+        if (all.indexOf('P') >= 0) builder.define('P', ModItems.ROSERITHE_PLATE.get());
+        if (all.indexOf('T') >= 0) builder.define('T', ModItems.CONDUCTIVE_MESH.get());
+        if (all.indexOf('C') >= 0) builder.define('C', Tags.Items.INGOTS_COPPER);
+        if (all.indexOf('I') >= 0) builder.define('I', ModBlocks.RED_IRON_BLOCK_ITEM.get());
+        builder.unlockedBy("has_roserithe_plate", has(ModItems.ROSERITHE_PLATE.get()))
+                .save(output);
     }
 }

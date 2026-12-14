@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_roserithe_plate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "electra:roserithe_plate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "electra:electra_leggings"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_roserithe_plate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "electra:electra_leggings"
+    ]
+  }
+}

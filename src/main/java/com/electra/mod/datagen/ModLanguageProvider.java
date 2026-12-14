@@ -73,7 +73,13 @@ public class ModLanguageProvider extends LanguageProvider {
         add(ModItems.MOB_STICKER.get(), "Mob Sticker");
         add(ModItems.RED_IRON_INGOT.get(), "Red Iron Ingot");
         add(ModItems.ROSERITHE_INGOT.get(), "Roserithe Ingot");
+        add(ModItems.ROSERITHE_PLATE.get(), "Roserithe Plate");
+        add(ModItems.CONDUCTIVE_MESH.get(), "Conductive Mesh");
         add(ModItems.RUSTED_RED_IRON_INGOT.get(), "Rusted Red Iron Ingot");
+        add(ModItems.ELECTRA_HELMET.get(), "Electra Helmet");
+        add(ModItems.ELECTRA_CHESTPLATE.get(), "Electra Chestplate");
+        add(ModItems.ELECTRA_LEGGINGS.get(), "Electra Leggings");
+        add(ModItems.ELECTRA_BOOTS.get(), "Electra Boots");
 
         // ── Onglets créatifs ───────────────────────────────────────────────
         add("creativetab.electra.electra_blocks", "Electra Blocks");

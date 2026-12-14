@@ -30,6 +30,12 @@ public class ModItemModelProvider extends ItemModelProvider {
         basicItem(ModItems.MOB_STICKER.get());
         basicItem(ModItems.RED_IRON_INGOT.get());
         basicItem(ModItems.ROSERITHE_INGOT.get());
+        basicItem(ModItems.ELECTRA_HELMET.get());
+        basicItem(ModItems.ELECTRA_CHESTPLATE.get());
+        basicItem(ModItems.ELECTRA_LEGGINGS.get());
+        basicItem(ModItems.ELECTRA_BOOTS.get());
+        basicItem(ModItems.ROSERITHE_PLATE.get());
+        basicItem(ModItems.CONDUCTIVE_MESH.get());
         basicItem(ModItems.RUSTED_RED_IRON_INGOT.get());
         basicItem(ModItems.GUIDE_BOOK.get());
 
